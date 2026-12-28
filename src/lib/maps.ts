@@ -11,4 +11,5 @@ export function mapQuery(value: string) {
 }
 
 export const appleMapsUrl = (query: string) => `https://maps.apple.com/?q=${encodeURIComponent(query)}`
+export const wazeUrl = (query: string) => `https://waze.com/ul?q=${encodeURIComponent(query)}&navigate=yes`
 export const googleMapsUrl = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
