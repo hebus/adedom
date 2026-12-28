@@ -1,5 +1,6 @@
 import { createElement, useId, useState } from "react"
 import { CheckIcon } from "lucide-react"
+import { MapLinks } from "@/components/map-links"
 import { PhotoInput } from "@/components/photo-input"
 import { SignaturePad } from "@/components/signature-pad"
 import { Button } from "@/components/ui/button"
@@ -104,6 +105,7 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
           ))}
         </div>
       )}
+      {/(adresse|coordonnees|representant|contact)$/.test(field.key) && <MapLinks label={field.label} address={props.value} />}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )
