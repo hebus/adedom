@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
 import { ChevronRightIcon, FolderOpenIcon, LogOutIcon, PlusIcon, RefreshCwIcon, SearchIcon } from "lucide-react"
+import { ShareApp } from "@/components/share-app"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -40,7 +41,10 @@ export function Home({ user, state, onSync, onLogout }: { user: string; state: S
           <h1 className="text-2xl font-semibold">Dossiers</h1>
           <p className="truncate text-sm text-muted-foreground">{user}</p>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Se déconnecter" onClick={onLogout}><LogOutIcon /></Button>
+        <div className="flex items-center gap-2">
+          <ShareApp />
+          <Button variant="ghost" size="icon" aria-label="Se déconnecter" onClick={onLogout}><LogOutIcon /></Button>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
