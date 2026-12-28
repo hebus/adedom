@@ -2,6 +2,7 @@ import { useRef, useState } from "react"
 import { CameraIcon, Trash2Icon } from "lucide-react"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { PhotoViewer } from "@/components/photo-viewer"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import { MAX_PHOTOS, shrinkPhoto } from "@/lib/photo"
@@ -10,6 +11,7 @@ export function PhotoInput({ label, photos, onChange }: { label: string; photos:
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [removing, setRemoving] = useState<number | null>(null)
+  const [viewing, setViewing] = useState<number | null>(null)
 
   async function add(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -31,7 +33,9 @@ export function PhotoInput({ label, photos, onChange }: { label: string; photos:
         <ul className="grid w-full grid-cols-3 gap-2">
           {photos.map((photo, i) => (
             <li key={i} className="flex flex-col gap-1">
-              <img src={photo} alt={`${label}, photo ${i + 1}`} className="aspect-square w-full rounded-lg border object-cover" />
+              <button type="button" aria-label={`Agrandir la photo ${i + 1}`} onClick={() => setViewing(i)} className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring">
+                <img src={photo} alt={`${label}, photo ${i + 1}`} className="aspect-square w-full rounded-lg border object-cover" />
+              </button>
               <Button type="button" variant="ghost" disabled={busy} aria-label={`Supprimer la photo ${i + 1}`} onClick={() => setRemoving(i)}>
                 <Trash2Icon />
               </Button>
@@ -46,6 +50,7 @@ export function PhotoInput({ label, photos, onChange }: { label: string; photos:
           Ajouter une photo
         </Button>
       )}
+      <PhotoViewer label={label} photos={photos} start={viewing} onClose={() => setViewing(null)} />
       <AlertDialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
