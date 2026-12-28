@@ -1,16 +1,18 @@
 import { useState } from "react"
-import { LogInIcon } from "lucide-react"
+import { EyeIcon, EyeOffIcon, LogInIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Spinner } from "@/components/ui/spinner"
 import { supabase } from "@/lib/supabase"
 
 export function Login({ onLogin }: { onLogin: (email: string) => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [visible, setVisible] = useState(false)
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -40,7 +42,14 @@ export function Login({ onLogin }: { onLogin: (email: string) => void }) {
               </Field>
               <Field>
                 <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
-                <Input id="password" name="password" type="password" autoComplete="current-password" required />
+                <InputGroup className="h-11">
+                  <InputGroupInput id="password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} required className="text-base" />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton size="icon-sm" className="size-9" aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={() => setVisible(!visible)}>
+                      {visible ? <EyeOffIcon /> : <EyeIcon />}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
               </Field>
               {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
               <Button type="submit" disabled={busy}>
