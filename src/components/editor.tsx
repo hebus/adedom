@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { createElement, useEffect, useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
 import { cn } from "cn"
 import { ArrowLeftIcon, ArrowRightIcon, ListIcon, PlusIcon } from "lucide-react"
@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { db, setField, type Dossier } from "@/lib/db"
 import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Section, type Value } from "@/lib/schema"
+import { SLOT_ICONS, STEP_ICONS, sectionIcon } from "@/lib/icons"
 import { onlyHours } from "@/lib/validation"
 
 export function Editor({ id, step }: { id: string; step?: string }) {
@@ -46,7 +47,7 @@ function Form({ record, step }: { record: Dossier; step?: string }) {
         return (
           <a key={s.id} href={href(s.id)} onClick={() => setMenu(false)} aria-current={active ? "step" : undefined}
             className={cn(buttonVariants({ variant: active ? "default" : "ghost" }), "h-auto min-h-11 justify-start py-2 whitespace-normal")}>
-            {i < STEPS.length ? `${i + 1}. ` : ""}{s.title}
+            <StepIcon id={s.id} />{i < STEPS.length ? `${i + 1}. ` : ""}{s.title}
           </a>
         )
       })}
@@ -80,8 +81,8 @@ function Form({ record, step }: { record: Dossier; step?: string }) {
         <main className="flex min-w-0 flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
           {recap ? <Recap data={data} /> : (
             <>
-              <h1 className="text-2xl font-semibold">{current.title}</h1>
-              {current.sections.map((section) => <SectionView key={section.title} section={section} data={data} onChange={change} />)}
+              <h1 className="flex items-center gap-2 text-2xl font-semibold"><StepIcon id={current.id} className="size-6 text-primary" />{current.title}</h1>
+              {current.sections.map((section) => <SectionView key={section.title} stepId={current.id} section={section} data={data} onChange={change} />)}
               <div className="grid grid-cols-2 gap-2">
                 {index > 0 && <StepLink direction="Précédent" title={STEPS[index - 1].title} href={href(STEPS[index - 1].id)} />}
                 <StepLink direction="Suivant" title={STEPS[index + 1]?.title ?? "Récapitulatif"} href={href(STEPS[index + 1]?.id ?? "recap")} />
@@ -112,11 +113,22 @@ function StepLink({ direction, title, href }: { direction: "Précédent" | "Suiv
   )
 }
 
-function SectionView({ section, data, onChange }: { section: Section; data: Data; onChange: (k: string, v: Value) => void }) {
+function SlotIcon({ slot }: { slot: string }) {
+  const Icon = SLOT_ICONS[slot]
+  return <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+}
+
+function StepIcon({ id, className = "size-4 shrink-0" }: { id: string; className?: string }) {
+  const Icon = STEP_ICONS[id]
+  return <Icon aria-hidden="true" className={className} />
+}
+
+function SectionView({ stepId, section, data, onChange }: { stepId: string; section: Section; data: Data; onChange: (k: string, v: Value) => void }) {
+  const title = <>{createElement(sectionIcon(section.title, stepId), { "aria-hidden": true, className: "size-5 shrink-0 text-primary" })}{section.title}</>
   if (section.type === "planning") {
     return (
       <Card>
-        <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
+        <CardHeader><CardTitle><h2 className="flex items-center gap-2">{title}</h2></CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-sm font-medium">Indiquez un nombre d'heures par créneau (1,5 pour 1 h 30).</p>
           <p className="text-sm text-muted-foreground">{section.note}</p>
@@ -128,7 +140,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
                   const key = planningKey(jour, creneau)
                   return (
                     <label key={key} className="flex items-center gap-2 text-sm">
-                      <span className="w-20 shrink-0">{creneau}</span>
+                      <span className="flex w-28 shrink-0 items-center gap-1.5"><SlotIcon slot={creneau} />{creneau}</span>
                       <Input inputMode="decimal" value={String(data[key] ?? "")} onChange={(e) => onChange(key, onlyHours(e.target.value))} />
                     </label>
                   )
@@ -146,7 +158,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
     if (count === 0) return null
     return (
       <>
-        <h2 className="text-lg font-medium">{section.title}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-medium">{title}</h2>
         {Array.from({ length: count }, (_, i) => (
           <Card key={i}>
             <CardHeader><CardTitle><h3>{section.itemLabel} {i + 1}</h3></CardTitle></CardHeader>
@@ -171,7 +183,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
 
   return (
     <Card>
-      <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
+      <CardHeader><CardTitle><h2 className="flex items-center gap-2">{title}</h2></CardTitle></CardHeader>
       <CardContent>
         <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
           {section.fields.filter((field) => isVisible(field, data)).map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)} />)}

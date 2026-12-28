@@ -1,5 +1,6 @@
 import { PrinterIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { STEP_ICONS } from "@/lib/icons"
 import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Field, type Section } from "@/lib/schema"
 
 type Row = { label: string; value: string; image?: boolean }
@@ -33,9 +34,10 @@ export function Recap({ data }: { data: Data }) {
           .map((s) => ({ title: s.title, rows: rows(s, data).filter((r) => r.value) }))
           .filter((s) => s.rows.length)
         if (!sections.length) return null
+        const Icon = STEP_ICONS[step.id]
         return (
           <section key={step.id} className="flex flex-col gap-3">
-            <h2 className="border-b pb-1 text-lg font-semibold">{step.title}</h2>
+            <h2 className="flex items-center gap-2 border-b pb-1 text-lg font-semibold"><Icon aria-hidden="true" className="size-5 text-primary" />{step.title}</h2>
             {sections.map((s) => (
               <div key={s.title} className="break-inside-avoid">
                 <h3 className="font-medium">{s.title}</h3>

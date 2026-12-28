@@ -1,10 +1,11 @@
-import { useId, useState } from "react"
+import { createElement, useId, useState } from "react"
 import { CheckIcon } from "lucide-react"
 import { SignaturePad } from "@/components/signature-pad"
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { fieldIcon } from "@/lib/icons"
 import type { Field as FieldDef, Value } from "@/lib/schema"
 import { checkEmail, checkNir, onlyHours } from "@/lib/validation"
 
@@ -12,13 +13,15 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
   const id = useId()
   const [focused, setFocused] = useState(false)
   const span = field.wide ? "md:col-span-2" : ""
+  // createElement : on choisit une icône existante, on ne crée pas de composant au rendu.
+  const icon = createElement(fieldIcon(field), { "aria-hidden": true, className: "size-4 shrink-0 text-primary" })
 
   if (field.kind === "single" || field.kind === "multi") {
     const selected = Array.isArray(value) ? value : value ? [String(value)] : []
     const long = field.options.some((o) => o.length > 24)
     return (
       <FieldSet className={`${span} gap-2`}>
-        <FieldLegend variant="label">{field.label}</FieldLegend>
+        <FieldLegend variant="label" className="flex items-center gap-2">{icon}{field.label}</FieldLegend>
         <ToggleGroup
           multiple={field.kind === "multi"}
           value={selected}
@@ -44,7 +47,7 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
   if (field.kind === "signature") {
     return (
       <Field className={span}>
-        <FieldLabel>{field.label}</FieldLabel>
+        <FieldLabel className="items-center">{icon}{field.label}</FieldLabel>
         <SignaturePad label={field.label} value={String(value ?? "")} onChange={onChange} />
       </Field>
     )
@@ -60,7 +63,7 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
 
   return (
     <Field className={span} data-invalid={error ? true : undefined}>
-      <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
+      <FieldLabel htmlFor={id} className="items-center">{icon}{field.label}</FieldLabel>
       {field.kind === "textarea" ? (
         <Textarea {...props} />
       ) : (
