@@ -38,6 +38,10 @@ export function onlyHours(value: string) {
   return decimals.length ? `${hours},${decimals.join("")}` : hours
 }
 
+export function checkZip(value: string): string | null {
+  return !value.trim() || /^\d{5}$/.test(value.trim()) ? null : "Le code postal comporte 5 chiffres."
+}
+
 export function checkEmail(value: string): string | null {
   const email = value.trim()
   if (!email || /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email)) return null

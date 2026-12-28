@@ -10,9 +10,11 @@ import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { fieldIcon } from "@/lib/icons"
 import type { Field as FieldDef, Value } from "@/lib/schema"
-import { checkEmail, checkNir, expectsCorsica, formatNir, nirChars, onlyHours } from "@/lib/validation"
+import { checkEmail, checkNir, checkZip, expectsCorsica, formatNir, nirChars, onlyHours } from "@/lib/validation"
 
-export function FormField({ field, value, onChange }: { field: FieldDef; value: Value | undefined; onChange: (v: Value) => void }) {
+type Props = { field: FieldDef; value: Value | undefined; onChange: (v: Value) => void; mapAddress?: string }
+
+export function FormField({ field, value, onChange, mapAddress }: Props) {
   const id = useId()
   const [focused, setFocused] = useState(false)
   const span = field.wide ? "md:col-span-2" : ""
@@ -80,7 +82,8 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
   }
 
   // L'erreur n'apparaît qu'en quittant le champ, pas pendant la frappe.
-  const check = field.kind === "email" ? checkEmail : nir ? checkNir : null
+  const zip = field.key === "id.codePostal"
+  const check = field.kind === "email" ? checkEmail : nir ? checkNir : zip ? checkZip : null
   const error = focused ? null : check?.(props.value)
   const validation = error ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {}
   const focus = { onFocus: () => setFocused(true), onBlur: () => setFocused(false) }
@@ -91,7 +94,7 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
       {field.kind === "textarea" ? (
         <Textarea {...props} />
       ) : (
-        <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : nir || field.kind === "number" ? "numeric" : undefined}
+        <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : nir || zip || field.kind === "number" ? "numeric" : undefined}
           placeholder={nir ? "0 00 00 00 000 000 00" : undefined} autoComplete={nir ? "off" : undefined} />
       )}
       {nir && expectsCorsica(nirChars(props.value)) && (
@@ -105,7 +108,7 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
           ))}
         </div>
       )}
-      {/(adresse|coordonnees|representant|contact)$/.test(field.key) && <MapLinks label={field.label} address={props.value} />}
+      {/(adresse|coordonnees|representant|contact)$/.test(field.key) && <MapLinks label={field.label} address={mapAddress ?? props.value} />}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )

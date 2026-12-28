@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from "dexie"
-import type { Data, Value } from "./schema"
+import { upgradeData, type Data, type Value } from "./schema"
 
 export type Dossier = {
   id: string
@@ -28,7 +28,7 @@ export async function createDossier(data: Data) {
 /** N'écrit que le champ modifié, pour ne jamais écraser le reste avec un écran périmé. */
 export async function setField(id: string, key: string, value: Value) {
   await db.dossiers.where("id").equals(id).modify((d) => {
-    d.data = { ...d.data, [key]: value }
+    d.data = { ...upgradeData(d.data), [key]: value }
     d.dirty = 1
     d.rev += 1
     d.updatedAt = new Date().toISOString()

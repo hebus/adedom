@@ -1,7 +1,7 @@
 import { PrinterIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { STEP_ICONS } from "@/lib/icons"
-import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Field, type Section } from "@/lib/schema"
+import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, upgradeData, type Data, type Field, type Section } from "@/lib/schema"
 
 type Row = { label: string; value: string; images?: string[] }
 
@@ -26,7 +26,8 @@ function rows(section: Section, data: Data): Row[] {
 }
 
 /** Seules les réponses renseignées sont reprises. L'impression iOS permet d'enregistrer en PDF. */
-export function Recap({ data }: { data: Data }) {
+export function Recap({ data: saved }: { data: Data }) {
+  const data = upgradeData(saved)
   return (
     <article className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Dossier d'évaluation des besoins : {displayName(data)}</h1>

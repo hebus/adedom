@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { checkEmail, checkNir, formatNir, onlyHours } from "../src/lib/validation"
+import { checkEmail, checkNir, checkZip, formatNir, onlyHours } from "../src/lib/validation"
 
 // Numéros fictifs ; la clé est recalculée ici indépendamment du code testé.
 const withKey = (base: string, numeric = base) => base + String(97n - (BigInt(numeric) % 97n)).padStart(2, "0")
@@ -37,4 +37,9 @@ test("NIR : chiffres uniquement, groupés, lettre corse à sa seule place", () =
   expect(formatNir("284012a45108900")).toBe("2 84 01 2A 451 089 00")
   expect(formatNir("1840176451089001234")).toBe("1 84 01 76 451 089 00")
   expect(formatNir("")).toBe("")
+})
+
+test("code postal", () => {
+  for (const ok of ["", "69003", " 20000 "]) expect(checkZip(ok)).toBeNull()
+  for (const ko of ["6900", "690030", "2A000"]) expect(checkZip(ko)).not.toBeNull()
 })

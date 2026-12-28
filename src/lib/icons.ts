@@ -40,8 +40,8 @@ export const SLOT_ICONS: Record<string, LucideIcon> = {
 
 // La première règle qui correspond l'emporte ; elle porte sur la fin de la clé du champ.
 const BY_KEY: [RegExp, LucideIcon][] = [
-  [/nss$/, IdCardIcon], [/(adresse|coordonnees|representant|contact|commerces)$/, MapPinIcon], [/(lien|articulation)$/, LinkIcon],
-  [/(nom\w*|Nom|prenoms?|identite)$/, UserIcon], [/\.eau$/, DropletIcon], [/electricite$/, ZapIcon], [/gaz$/, FlameIcon],
+  [/nss$/, IdCardIcon], [/(adresse|complement|codePostal|ville|representant|contact|commerces)$/, MapPinIcon], [/(lien|articulation)$/, LinkIcon],
+  [/(nom\w*|Nom|prenoms?|civilite)$/, UserIcon], [/\.eau$/, DropletIcon], [/electricite$/, ZapIcon], [/gaz$/, FlameIcon],
   [/vehicule\w*$/, CarIcon], [/collectif\w*$/, BusIcon], [/animaux$/, PawPrintIcon], [/retraite$/, LandmarkIcon],
   [/(complementaire|dependance)$/, ShieldIcon], [/budget$/, WalletIcon], [/capacite$/, EarIcon], [/viePro$/, BriefcaseIcon],
   [/sante$/, HeartPulseIcon], [/(aide|indispensable|relais)$/, HandHeartIcon], [/sanitaires$/, BathIcon],

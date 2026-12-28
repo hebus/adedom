@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { db, setField, type Dossier } from "@/lib/db"
-import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Section, type Value } from "@/lib/schema"
+import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, upgradeData, type Data, type Section, type Value } from "@/lib/schema"
 import { SLOT_ICONS, STEP_ICONS, sectionIcon } from "@/lib/icons"
 import { onlyHours } from "@/lib/validation"
 
@@ -27,7 +27,7 @@ function Form({ record, step }: { record: Dossier; step?: string }) {
   // Valeurs saisies sur cet écran, affichées sans attendre IndexedDB (le curseur ne saute pas).
   const [typed, setTyped] = useState<Data>({})
   const [menu, setMenu] = useState(false)
-  const data = { ...record.data, ...typed }
+  const data = { ...upgradeData(record.data), ...typed }
   const recap = step === "recap"
   const index = Math.max(0, STEPS.findIndex((s) => s.id === step))
   const current = STEPS[index]
@@ -186,7 +186,9 @@ function SectionView({ stepId, section, data, onChange }: { stepId: string; sect
       <CardHeader><CardTitle><h2 className="flex items-center gap-2">{title}</h2></CardTitle></CardHeader>
       <CardContent>
         <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-          {section.fields.filter((field) => isVisible(field, data)).map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)} />)}
+          {section.fields.filter((field) => isVisible(field, data)).map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)}
+            // L'itinéraire a besoin de l'adresse complète, saisie en plusieurs champs.
+            mapAddress={field.key === "id.adresse" ? ["id.adresse", "id.codePostal", "id.ville"].map((k) => data[k] ?? "").join("\n") : undefined} />)}
         </FieldGroup>
       </CardContent>
     </Card>

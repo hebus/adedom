@@ -25,9 +25,14 @@ const single = (key: string, label: string, options: string[]): Field => ({ kind
 const multi = (key: string, label: string, options: string[]): Field => ({ kind: "multi", key, label, options, wide: true })
 const ouiNon = (key: string, label: string): Field => ({ kind: "single", key, label, options: ["Oui", "Non"] })
 
+// Découpage attendu par les fiches client et contact d'Ogust (API v2).
+const identiteContact = (p = ""): Field[] => [text(`${p}nom`, "Nom"), text(`${p}prenom`, "Prénom")]
+const coordonnees = (p = ""): Field[] => [
+  tel(`${p}telephoneFixe`, "Téléphone fixe"), tel(`${p}mobile`, "Téléphone portable"),
+  email(`${p}email`, "Adresse mail"), area(`${p}adresse`, "Adresse"),
+]
 const personne = (p: string): Field[] => [
-  text(`${p}.nom`, "Nom"), text(`${p}.prenom`, "Prénom"),
-  area(`${p}.coordonnees`, "Coordonnées"), text(`${p}.lien`, "Lien avec la personne accompagnée"),
+  ...identiteContact(`${p}.`), ...coordonnees(`${p}.`), text(`${p}.lien`, "Lien avec la personne accompagnée"),
 ]
 
 const PROFESSIONNELS = [
@@ -55,9 +60,13 @@ export function isVisible({ showIf }: Field, data: Data) {
 export const STEPS: Step[] = [
   { id: "identite", title: "Identité et contacts", sections: [
     { title: "Identité de la personne accompagnée", fields: [
+      single("id.civilite", "Civilité", ["M.", "Mme"]),
       text("id.nomNaissance", "Nom de naissance"), text("id.nomUsage", "Nom d'usage"),
       text("id.prenoms", "Prénoms"), date("id.naissance", "Date de naissance"),
-      area("id.adresse", "Adresse"), tel("id.telephone", "Téléphone fixe / portable"),
+      { ...text("id.adresse", "Adresse (numéro et voie)"), wide: true },
+      { ...text("id.complement", "Complément d'adresse (résidence, étage…)"), wide: true },
+      text("id.codePostal", "Code postal"), text("id.ville", "Ville"),
+      tel("id.telephoneFixe", "Téléphone fixe"), tel("id.mobile", "Téléphone portable"),
       text("id.nss", "N° de sécurité sociale"), email("id.mail", "Adresse mail"),
     ] },
     { title: "Tiers rencontrés ou contactés", fields: personne("tiers") },
@@ -92,7 +101,7 @@ export const STEPS: Step[] = [
       num("social.nbEnfants", "Nombre d'enfants"),
     ] },
     { type: "repeat", title: "Enfants", key: "enfants", itemLabel: "Enfant", min: 0, countKey: "social.nbEnfants", fields: [
-      text("identite", "Identité"), area("coordonnees", "Coordonnées"), area("contacts", "Nature et fréquence des contacts"),
+      ...identiteContact(), ...coordonnees(), area("contacts", "Nature et fréquence des contacts"),
     ] },
     { title: "Relations sociales", fields: [
       ouiNon("social.isolement", "Isolement"),
@@ -122,14 +131,15 @@ export const STEPS: Step[] = [
   ] },
   { id: "aides", title: "Aides actuelles", sections: [
     { type: "repeat", title: "Aide apportée par l'entourage", key: "entourage", itemLabel: "Aidant", min: 2, fields: [
-      text("identite", "Identité"), text("lien", "Lien"), area("adresse", "Adresse"),
-      tel("telephone", "Téléphone fixe / portable"), email("mail", "Adresse mail"),
+      ...identiteContact(), text("lien", "Lien"), area("adresse", "Adresse"),
+      tel("telephoneFixe", "Téléphone fixe"), tel("mobile", "Téléphone portable"), email("mail", "Adresse mail"),
       area("aide", "Nature et fréquence de l'aide apportée"),
       ouiNon("indispensable", "Aide indispensable"),
       area("relais", "Possibilité de relais (par un aidant non professionnel)"),
     ] },
     ...PROFESSIONNELS.map((label, i): Section => ({ title: label, fields: [
-      area(`pro.${i}.contact`, "Nom et coordonnées"), area(`pro.${i}.taches`, "Nature des tâches, soins, fréquence"),
+      text(`pro.${i}.nom`, "Nom"), tel(`pro.${i}.telephone`, "Téléphone professionnel"),
+      area(`pro.${i}.contact`, "Coordonnées"), area(`pro.${i}.taches`, "Nature des tâches, soins, fréquence"),
     ] })),
     { title: "Aides techniques existantes", fields: [
       area("tech.mobilite", "Aide à la mobilité, aux transferts et à l'installation"),
@@ -162,7 +172,7 @@ export const STEPS: Step[] = [
   ] })) },
   { id: "aidants", title: "Proches aidants", sections: [
     { type: "repeat", title: "Situation et besoins des proches aidants", key: "aidants", itemLabel: "Proche aidant", min: 1, fields: [
-      text("identite", "Identité"), area("coordonnees", "Coordonnées"),
+      ...identiteContact(), ...coordonnees(),
       text("lien", "Lien de parenté ou de proximité"), num("age", "Âge"),
       multi("famille", "Situation familiale", ["Vit seul", "Vit en couple", "A des enfants ou des personnes à charge", "Est aidant d'autres personnes"]),
       single("lieuVie", "Lieu de vie", ["Cohabitation avec l'aidé", "Grande proximité", "Proximité", "Éloignement"]),
@@ -208,6 +218,24 @@ export const STEPS: Step[] = [
     { title: "L'association", fields: [text("sig.assoNom", "Nom et prénom"), sign("sig.asso", "Signature de l'association")] },
   ] },
 ]
+
+/**
+ * Reprend les saisies des dossiers créés avant le découpage des champs. Rien n'est effacé :
+ * une ancienne valeur ne sert que si le nouveau champ n'a jamais été saisi.
+ */
+export function upgradeData(data: Data): Data {
+  const next = { ...data }
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value !== "string" || !value) continue
+    const [, prefix, old] = /^(.*\.)(coordonnees|identite|telephone)$/.exec(key) ?? []
+    // « pro.N.telephone » est un champ actuel.
+    if (!old || prefix.startsWith("pro.")) continue
+    const mobile = /^\s*(\+33|0033|0)\s*[67]/.test(value)
+    const target = prefix + (old === "coordonnees" ? "adresse" : old === "identite" ? "nom" : mobile ? "mobile" : "telephoneFixe")
+    next[target] ??= value
+  }
+  return next
+}
 
 export const planningKey = (jour: string, creneau: string) => `planning.${jour}.${creneau}`
 export const repeatKey = (section: string, index: number, key: string) => `${section}.${index}.${key}`
