@@ -36,6 +36,9 @@ function Form({ record, step }: { record: Dossier; step?: string }) {
   useEffect(() => { window.scrollTo(0, 0) }, [step])
 
   function change(key: string, value: Value) {
+    if (key.endsWith("codePostal") && String(data[key] ?? "").length === 5 && value !== data[key]) {
+      change(key.replace(/codePostal$/, "ville"), "")
+    }
     setTyped((t) => ({ ...t, [key]: value }))
     void setField(record.id, key, value)
   }
@@ -123,6 +126,16 @@ function StepIcon({ id, className = "size-4 shrink-0" }: { id: string; className
   return <Icon aria-hidden="true" className={className} />
 }
 
+/** Code postal et ville voisins d'un champ d'adresse ou de ville. */
+function location(key: string, data: Data) {
+  const prefix = key.replace(/(adresse|contact|ville)$/, "")
+  if (prefix === key) return {}
+  const zip = String(data[`${prefix}codePostal`] ?? "")
+  // L'itinéraire a besoin de l'adresse complète, saisie en plusieurs champs.
+  const mapAddress = key.endsWith("ville") ? undefined : [data[key], zip, data[`${prefix}ville`]].map((v) => v ?? "").join("\n")
+  return { zip, mapAddress }
+}
+
 function SectionView({ stepId, section, data, onChange }: { stepId: string; section: Section; data: Data; onChange: (k: string, v: Value) => void }) {
   const title = <>{createElement(sectionIcon(section.title, stepId), { "aria-hidden": true, className: "size-5 shrink-0 text-primary" })}{section.title}</>
   if (section.type === "planning") {
@@ -166,7 +179,7 @@ function SectionView({ stepId, section, data, onChange }: { stepId: string; sect
               <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
                 {section.fields.map((field) => {
                   const key = repeatKey(section.key, i, field.key)
-                  return <FormField key={key} field={field} value={data[key]} onChange={(v) => onChange(key, v)} />
+                  return <FormField key={key} field={field} value={data[key]} onChange={(v) => onChange(key, v)} {...location(key, data)} />
                 })}
               </FieldGroup>
             </CardContent>
@@ -186,9 +199,7 @@ function SectionView({ stepId, section, data, onChange }: { stepId: string; sect
       <CardHeader><CardTitle><h2 className="flex items-center gap-2">{title}</h2></CardTitle></CardHeader>
       <CardContent>
         <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-          {section.fields.filter((field) => isVisible(field, data)).map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)}
-            // L'itinéraire a besoin de l'adresse complète, saisie en plusieurs champs.
-            mapAddress={field.key === "id.adresse" ? ["id.adresse", "id.codePostal", "id.ville"].map((k) => data[k] ?? "").join("\n") : undefined} />)}
+          {section.fields.filter((field) => isVisible(field, data)).map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)} {...location(field.key, data)} />)}
         </FieldGroup>
       </CardContent>
     </Card>

@@ -1,5 +1,6 @@
 import { createElement, useId, useState } from "react"
 import { CheckIcon } from "lucide-react"
+import { CityInput } from "@/components/city-input"
 import { MapLinks } from "@/components/map-links"
 import { PhotoInput } from "@/components/photo-input"
 import { SignaturePad } from "@/components/signature-pad"
@@ -12,9 +13,9 @@ import { fieldIcon } from "@/lib/icons"
 import type { Field as FieldDef, Value } from "@/lib/schema"
 import { checkEmail, checkNir, checkZip, expectsCorsica, formatNir, nirChars, onlyHours } from "@/lib/validation"
 
-type Props = { field: FieldDef; value: Value | undefined; onChange: (v: Value) => void; mapAddress?: string }
+type Props = { field: FieldDef; value: Value | undefined; onChange: (v: Value) => void; mapAddress?: string; zip?: string }
 
-export function FormField({ field, value, onChange, mapAddress }: Props) {
+export function FormField({ field, value, onChange, mapAddress, zip }: Props) {
   const id = useId()
   const [focused, setFocused] = useState(false)
   const span = field.wide ? "md:col-span-2" : ""
@@ -82,8 +83,8 @@ export function FormField({ field, value, onChange, mapAddress }: Props) {
   }
 
   // L'erreur n'apparaît qu'en quittant le champ, pas pendant la frappe.
-  const zip = field.key === "id.codePostal"
-  const check = field.kind === "email" ? checkEmail : nir ? checkNir : zip ? checkZip : null
+  const postal = field.key.endsWith("codePostal")
+  const check = field.kind === "email" ? checkEmail : nir ? checkNir : postal ? checkZip : null
   const error = focused ? null : check?.(props.value)
   const validation = error ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {}
   const focus = { onFocus: () => setFocused(true), onBlur: () => setFocused(false) }
@@ -91,11 +92,13 @@ export function FormField({ field, value, onChange, mapAddress }: Props) {
   return (
     <Field className={span} data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id} className="items-center">{icon}{field.label}</FieldLabel>
-      {field.kind === "textarea" ? (
+      {field.key.endsWith("ville") ? (
+        <CityInput id={id} zip={zip ?? ""} value={props.value} onChange={onChange} />
+      ) : field.kind === "textarea" ? (
         <Textarea {...props} />
       ) : (
-        <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : nir || zip || field.kind === "number" ? "numeric" : undefined}
-          placeholder={nir ? "0 00 00 00 000 000 00" : undefined} autoComplete={nir ? "off" : undefined} />
+        <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : nir || postal || field.kind === "number" ? "numeric" : undefined}
+          placeholder={nir ? "0 00 00 00 000 000 00" : undefined} autoComplete={nir ? "off" : undefined} maxLength={postal ? 5 : undefined} />
       )}
       {nir && expectsCorsica(nirChars(props.value)) && (
         <div className="flex flex-wrap items-center gap-2 text-sm">

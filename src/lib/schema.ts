@@ -27,9 +27,10 @@ const ouiNon = (key: string, label: string): Field => ({ kind: "single", key, la
 
 // Découpage attendu par les fiches client et contact d'Ogust (API v2).
 const identiteContact = (p = ""): Field[] => [text(`${p}nom`, "Nom"), text(`${p}prenom`, "Prénom")]
+const localite = (p = ""): Field[] => [text(`${p}codePostal`, "Code postal"), text(`${p}ville`, "Ville")]
 const coordonnees = (p = ""): Field[] => [
   tel(`${p}telephoneFixe`, "Téléphone fixe"), tel(`${p}mobile`, "Téléphone portable"),
-  email(`${p}email`, "Adresse mail"), area(`${p}adresse`, "Adresse"),
+  email(`${p}email`, "Adresse mail"), area(`${p}adresse`, "Adresse (numéro et voie)"), ...localite(`${p}`),
 ]
 const personne = (p: string): Field[] => [
   ...identiteContact(`${p}.`), ...coordonnees(`${p}.`), text(`${p}.lien`, "Lien avec la personne accompagnée"),
@@ -65,7 +66,7 @@ export const STEPS: Step[] = [
       text("id.prenoms", "Prénoms"), date("id.naissance", "Date de naissance"),
       { ...text("id.adresse", "Adresse (numéro et voie)"), wide: true },
       { ...text("id.complement", "Complément d'adresse (résidence, étage…)"), wide: true },
-      text("id.codePostal", "Code postal"), text("id.ville", "Ville"),
+      ...localite("id."),
       tel("id.telephoneFixe", "Téléphone fixe"), tel("id.mobile", "Téléphone portable"),
       text("id.nss", "N° de sécurité sociale"), email("id.mail", "Adresse mail"),
     ] },
@@ -120,8 +121,8 @@ export const STEPS: Step[] = [
         "Mesure d'accompagnement social personnalisé ou judiciaire (MASP ou MAJ)", "Mandat de protection future",
         "Habilitation familiale", "Sauvegarde de justice", "Curatelle simple", "Curatelle renforcée", "Tutelle",
       ]),
-      area("protection.representant", "Coordonnées du représentant légal"),
     ] },
+    { title: "Représentant légal", fields: personne("protection.representant").slice(0, -1) },
     { title: "Situation administrative et budgétaire", fields: [
       text("admin.retraite", "Caisse de retraite"), text("admin.complementaire", "Protection complémentaire"),
       text("admin.dependance", "Assurance dépendance"),
@@ -131,7 +132,7 @@ export const STEPS: Step[] = [
   ] },
   { id: "aides", title: "Aides actuelles", sections: [
     { type: "repeat", title: "Aide apportée par l'entourage", key: "entourage", itemLabel: "Aidant", min: 2, fields: [
-      ...identiteContact(), text("lien", "Lien"), area("adresse", "Adresse"),
+      ...identiteContact(), text("lien", "Lien"), area("adresse", "Adresse (numéro et voie)"), ...localite(),
       tel("telephoneFixe", "Téléphone fixe"), tel("mobile", "Téléphone portable"), email("mail", "Adresse mail"),
       area("aide", "Nature et fréquence de l'aide apportée"),
       ouiNon("indispensable", "Aide indispensable"),
@@ -139,7 +140,7 @@ export const STEPS: Step[] = [
     ] },
     ...PROFESSIONNELS.map((label, i): Section => ({ title: label, fields: [
       text(`pro.${i}.nom`, "Nom"), tel(`pro.${i}.telephone`, "Téléphone professionnel"),
-      area(`pro.${i}.contact`, "Coordonnées"), area(`pro.${i}.taches`, "Nature des tâches, soins, fréquence"),
+      area(`pro.${i}.contact`, "Adresse (numéro et voie)"), ...localite(`pro.${i}.`), area(`pro.${i}.taches`, "Nature des tâches, soins, fréquence"),
     ] })),
     { title: "Aides techniques existantes", fields: [
       area("tech.mobilite", "Aide à la mobilité, aux transferts et à l'installation"),
@@ -227,6 +228,7 @@ export function upgradeData(data: Data): Data {
   const next = { ...data }
   for (const [key, value] of Object.entries(data)) {
     if (typeof value !== "string" || !value) continue
+    if (key === "protection.representant") next["protection.representant.adresse"] ??= value
     const [, prefix, old] = /^(.*\.)(coordonnees|identite|telephone)$/.exec(key) ?? []
     // « pro.N.telephone » est un champ actuel.
     if (!old || prefix.startsWith("pro.")) continue

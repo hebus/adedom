@@ -23,7 +23,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   "Médecin traitant": StethoscopeIcon, "Soins infirmiers (IDE - SSIAD)": SyringeIcon, "Paramédicaux": HeartPulseIcon,
   "HAD": BedIcon, "Équipe spécialisée Alzheimer": BrainIcon, "Hôpital de jour": HospitalIcon, "Télé assistance": SirenIcon,
   "Portage de repas": UtensilsIcon, "Accueil de jour": BuildingIcon, "Accompagnement": HandHeartIcon,
-  "Aides techniques existantes": WrenchIcon, "Aides techniques à mettre en place": WrenchIcon, "Transports": BusIcon,
+  "Représentant légal": UserCheckIcon, "Aides techniques existantes": WrenchIcon, "Aides techniques à mettre en place": WrenchIcon, "Transports": BusIcon,
   "Transferts": AccessibilityIcon, "Déplacement à l'intérieur": FootprintsIcon, "Toilette": BathIcon, "Élimination": DropletIcon,
   "Habillage": ShirtIcon, "Cuisine": CookingPotIcon, "Alimentation": UtensilsIcon, "Suivi du traitement": PillIcon,
   "Ménage": SparklesIcon, "Alerter": SirenIcon, "Déplacement à l'extérieur": DoorOpenIcon,

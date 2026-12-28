@@ -50,7 +50,7 @@ Dans les dossiers antérieurs au découpage, l'ancienne adresse reste entière d
 
 | Formulaire | Ogust | Remarque |
 |---|---|---|
-| `referent.*`, `tiers.*` | `setContact` (`id_tiers`, `last_name`, `proche`) | `telephoneFixe`, `mobile`, `email`, `adresse` ; `lien` vers `function` |
+| `referent.*`, `tiers.*` | `setContact` (`id_tiers`, `last_name`, `proche`) | `telephoneFixe`, `mobile`, `email`, `adresse`, `codePostal`, `ville` ; `lien` vers `function` |
 | `enfants.*`, `entourage.*`, `aidants.*` | `setContact` avec `proche` | `nom`, `prenom`, téléphones et adresse séparés |
 | `pro.*` (médecin, IDE…) | `setContact` avec `entourage=1` | `nom`, `telephone` vers `pro_landline`, `contact` vers `address` |
 | `plan.*`, planning souhaité | `setRequest` (`id_customer`, `funnel`, `comment`, `startdate`) | associer les types d'aide aux prestations du catalogue Ogust |

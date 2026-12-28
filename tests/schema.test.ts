@@ -23,10 +23,11 @@ test("les anciens champs sont repris dans les nouveaux sans rien écraser", () =
   const data = upgradeData({
     "id.telephone": "06 12 34 56 78", "entourage.0.telephone": "04 72 00 00 00", "entourage.0.identite": "Jean Martin",
     "tiers.coordonnees": "1 rue A, Lyon", "referent.coordonnees": "ancienne", "referent.adresse": "", "pro.0.telephone": "04 00 00 00 00",
+    "protection.representant": "Mme B",
   })
   expect(data).toMatchObject({
     "id.mobile": "06 12 34 56 78", "entourage.0.telephoneFixe": "04 72 00 00 00", "entourage.0.nom": "Jean Martin",
-    "tiers.adresse": "1 rue A, Lyon", "referent.adresse": "",
+    "tiers.adresse": "1 rue A, Lyon", "referent.adresse": "", "protection.representant.adresse": "Mme B",
   })
   expect(data["pro.0.telephoneFixe"]).toBeUndefined()
 })
