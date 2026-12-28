@@ -1,13 +1,14 @@
 import { createElement, useId, useState } from "react"
 import { CheckIcon } from "lucide-react"
 import { SignaturePad } from "@/components/signature-pad"
+import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { fieldIcon } from "@/lib/icons"
 import type { Field as FieldDef, Value } from "@/lib/schema"
-import { checkEmail, checkNir, onlyHours } from "@/lib/validation"
+import { checkEmail, checkNir, expectsCorsica, formatNir, nirChars, onlyHours } from "@/lib/validation"
 
 export function FormField({ field, value, onChange }: { field: FieldDef; value: Value | undefined; onChange: (v: Value) => void }) {
   const id = useId()
@@ -55,8 +56,20 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
 
   const hours = field.kind === "hours"
   const props = { id, value: String(value ?? ""), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(hours ? onlyHours(e.target.value) : e.target.value) }
+  const nir = field.key === "id.nss"
+  if (nir) {
+    props.value = formatNir(props.value)
+    props.onChange = (e) => {
+      const input = e.target
+      // Le curseur reste après le même chiffre, malgré les espaces ajoutés.
+      const caret = formatNir(input.value.slice(0, input.selectionStart ?? input.value.length)).length
+      onChange(formatNir(input.value))
+      requestAnimationFrame(() => input.setSelectionRange(caret, caret))
+    }
+  }
+
   // L'erreur n'apparaît qu'en quittant le champ, pas pendant la frappe.
-  const check = field.kind === "email" ? checkEmail : field.key === "id.nss" ? checkNir : null
+  const check = field.kind === "email" ? checkEmail : nir ? checkNir : null
   const error = focused ? null : check?.(props.value)
   const validation = error ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {}
   const focus = { onFocus: () => setFocused(true), onBlur: () => setFocused(false) }
@@ -67,7 +80,19 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
       {field.kind === "textarea" ? (
         <Textarea {...props} />
       ) : (
-        <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : field.kind === "number" ? "numeric" : undefined} />
+        <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : nir || field.kind === "number" ? "numeric" : undefined}
+          placeholder={nir ? "0 00 00 00 000 000 00" : undefined} autoComplete={nir ? "off" : undefined} />
+      )}
+      {nir && expectsCorsica(nirChars(props.value)) && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          Né(e) en Corse ?
+          {["A", "B"].map((letter) => (
+            // preventDefault : le clavier reste ouvert.
+            <Button key={letter} type="button" variant="outline" onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(formatNir(props.value + letter))}>
+              2{letter}
+            </Button>
+          ))}
+        </div>
       )}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { checkEmail, checkNir, onlyHours } from "../src/lib/validation"
+import { checkEmail, checkNir, formatNir, onlyHours } from "../src/lib/validation"
 
 // Numéros fictifs ; la clé est recalculée ici indépendamment du code testé.
 const withKey = (base: string, numeric = base) => base + String(97n - (BigInt(numeric) % 97n)).padStart(2, "0")
@@ -29,4 +29,12 @@ test("heures : chiffres et une seule virgule", () => {
   for (const [saisie, attendu] of [["12", "12"], ["1,5", "1,5"], ["1.5", "1,5"], ["8h-9h", "89"], ["abc", ""], ["1,,5", "1,5"], ["2,", "2,"]]) {
     expect(onlyHours(saisie)).toBe(attendu)
   }
+})
+
+test("NIR : chiffres uniquement, groupés, lettre corse à sa seule place", () => {
+  expect(formatNir("184017645108900")).toBe("1 84 01 76 451 089 00")
+  expect(formatNir("1a8-4 01x76")).toBe("1 84 01 76")
+  expect(formatNir("284012a45108900")).toBe("2 84 01 2A 451 089 00")
+  expect(formatNir("1840176451089001234")).toBe("1 84 01 76 451 089 00")
+  expect(formatNir("")).toBe("")
 })

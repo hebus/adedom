@@ -1,5 +1,26 @@
 // Contrôles indicatifs : ils signalent une erreur sans empêcher la saisie ni l'envoi.
 
+const NIR_GROUPS = [1, 2, 2, 2, 3, 3, 2]
+
+/** Les caractères utiles d'un NIR : des chiffres, plus A ou B pour les départements corses (2A, 2B). */
+export function nirChars(value: string) {
+  let chars = ""
+  for (const c of value.toUpperCase()) {
+    if (chars.length < 15 && (/\d/.test(c) || (/[AB]/.test(c) && expectsCorsica(chars)))) chars += c
+  }
+  return chars
+}
+
+/** Vrai quand le prochain caractère peut être la lettre d'un département corse. */
+export const expectsCorsica = (chars: string) => chars.length === 6 && chars[5] === "2"
+
+/** Présentation de la carte Vitale : 1 84 01 76 451 089 00. */
+export function formatNir(value: string) {
+  const chars = nirChars(value)
+  let start = 0
+  return NIR_GROUPS.map((size) => chars.slice(start, (start += size))).filter(Boolean).join(" ")
+}
+
 /** NIR : 13 caractères et une clé sur 2 chiffres (97 moins le reste de la division par 97). */
 export function checkNir(value: string): string | null {
   const nir = value.replace(/[\s.-]/g, "").toUpperCase()
