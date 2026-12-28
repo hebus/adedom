@@ -132,9 +132,9 @@ function SectionView({ stepId, section, data, onChange }: { stepId: string; sect
         <CardContent className="flex flex-col gap-4">
           <p className="text-sm font-medium">Indiquez un nombre d'heures par créneau (1,5 pour 1 h 30).</p>
           <p className="text-sm text-muted-foreground">{section.note}</p>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3">
             {JOURS.map((jour) => (
-              <fieldset key={jour} className="flex flex-col gap-2 rounded-lg border p-3">
+              <fieldset key={jour} className="flex min-w-0 flex-col gap-2 rounded-lg border p-3">
                 <legend className="px-1 font-medium">{jour}</legend>
                 {CRENEAUX.map((creneau) => {
                   const key = planningKey(jour, creneau)
