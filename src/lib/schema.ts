@@ -8,7 +8,7 @@ export type Field =
 
 export type Section =
   | { type?: "fields"; title: string; fields: Field[] }
-  | { type: "repeat"; title: string; key: string; itemLabel: string; min: number; fields: Field[] }
+  | { type: "repeat"; title: string; key: string; itemLabel: string; min: number; countKey?: string; fields: Field[] }
   | { type: "planning"; title: string; note: string }
 
 export type Step = { id: string; title: string; sections: Section[] }
@@ -68,15 +68,15 @@ export const STEPS: Step[] = [
       area("expr.commentaires", "Commentaires"),
     ] },
     { title: "Environnement social de la personne", fields: [
-      multi("social.famille", "Situation familiale", ["Marié(e)", "Pacsé(e)", "En concubinage", "Célibataire", "Séparé(e)", "Divorcé(e)", "Veuf-ve"]),
-      multi("social.modeVie", "Mode de vie", [
+      single("social.famille", "Situation familiale", ["Marié(e)", "Pacsé(e)", "En concubinage", "Célibataire", "Séparé(e)", "Divorcé(e)", "Veuf-ve"]),
+      single("social.modeVie", "Mode de vie", [
         "Vit seul", "Vit avec une personne autonome", "Vit chez une autre personne", "Conjoint en établissement",
         "Vit avec une personne en perte d'autonomie ou en situation de handicap",
       ]),
       area("social.commentaires", "Commentaires"),
       num("social.nbEnfants", "Nombre d'enfants"),
     ] },
-    { type: "repeat", title: "Enfants", key: "enfants", itemLabel: "Enfant", min: 1, fields: [
+    { type: "repeat", title: "Enfants", key: "enfants", itemLabel: "Enfant", min: 0, countKey: "social.nbEnfants", fields: [
       text("identite", "Identité"), area("coordonnees", "Coordonnées"), area("contacts", "Nature et fréquence des contacts"),
     ] },
     { title: "Relations sociales", fields: [
@@ -197,8 +197,12 @@ export const STEPS: Step[] = [
 export const planningKey = (jour: string, creneau: string) => `planning.${jour}.${creneau}`
 export const repeatKey = (section: string, index: number, key: string) => `${section}.${index}.${key}`
 
-/** Nombre d'éléments à afficher : le minimum du papier, ou davantage si l'utilisateur en a ajouté. */
-export function repeatCount(data: Data, key: string, min: number) {
+/**
+ * Nombre d'éléments à afficher. Avec `countKey`, c'est exactement la valeur saisie (20 au plus) ;
+ * sinon le minimum du papier, ou davantage si l'utilisateur en a ajouté.
+ */
+export function repeatCount(data: Data, { key, min, countKey }: { key: string; min: number; countKey?: string }) {
+  if (countKey) return Math.min(20, Math.max(0, Math.floor(Number(data[countKey] ?? 0)) || 0))
   let max = Math.max(min, Number(data[`${key}.count`] ?? 0))
   for (const k of Object.keys(data)) {
     const [section, index, field] = k.split(".")

@@ -16,7 +16,7 @@ function rows(section: Section, data: Data): Row[] {
     }))
   }
   if (section.type === "repeat") {
-    return Array.from({ length: repeatCount(data, section.key, section.min) }, (_, i) =>
+    return Array.from({ length: repeatCount(data, section) }, (_, i) =>
       section.fields.map((f) => row(f, repeatKey(section.key, i, f.key), `${section.itemLabel} ${i + 1} · `))).flat()
   }
   return section.fields.map((f) => row(f, f.key))

@@ -127,7 +127,8 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
   }
 
   if (section.type === "repeat") {
-    const count = repeatCount(data, section.key, section.min)
+    const count = repeatCount(data, section)
+    if (count === 0) return null
     return (
       <>
         <h2 className="text-lg font-medium">{section.title}</h2>
@@ -144,9 +145,11 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
             </CardContent>
           </Card>
         ))}
-        <Button variant="outline" onClick={() => onChange(`${section.key}.count`, String(count + 1))}>
-          <PlusIcon data-icon="inline-start" />Ajouter : {section.itemLabel.toLowerCase()}
-        </Button>
+        {!section.countKey && (
+          <Button variant="outline" onClick={() => onChange(`${section.key}.count`, String(count + 1))}>
+            <PlusIcon data-icon="inline-start" />Ajouter : {section.itemLabel.toLowerCase()}
+          </Button>
+        )}
       </>
     )
   }
