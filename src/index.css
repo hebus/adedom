@@ -131,3 +131,15 @@
     @apply font-sans;
     }
 }
+/* Safari iOS donne aux champs date leur propre largeur et les réduit quand ils sont vides. */
+input[type="date"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+input[type="date"]::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: left;
+}

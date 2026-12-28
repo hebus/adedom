@@ -1,14 +1,16 @@
-import { useId } from "react"
+import { useId, useState } from "react"
 import { CheckIcon } from "lucide-react"
 import { SignaturePad } from "@/components/signature-pad"
-import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { Field as FieldDef, Value } from "@/lib/schema"
+import { checkEmail, checkNir } from "@/lib/validation"
 
 export function FormField({ field, value, onChange }: { field: FieldDef; value: Value | undefined; onChange: (v: Value) => void }) {
   const id = useId()
+  const [focused, setFocused] = useState(false)
   const span = field.wide ? "md:col-span-2" : ""
 
   if (field.kind === "single" || field.kind === "multi") {
@@ -49,14 +51,21 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
   }
 
   const props = { id, value: String(value ?? ""), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value) }
+  // L'erreur n'apparaît qu'en quittant le champ, pas pendant la frappe.
+  const check = field.kind === "email" ? checkEmail : field.key === "id.nss" ? checkNir : null
+  const error = focused ? null : check?.(props.value)
+  const validation = error ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {}
+  const focus = { onFocus: () => setFocused(true), onBlur: () => setFocused(false) }
+
   return (
-    <Field className={span}>
+    <Field className={span} data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
       {field.kind === "textarea" ? (
         <Textarea {...props} />
       ) : (
-        <Input {...props} type={field.kind} inputMode={field.kind === "number" ? "numeric" : undefined} />
+        <Input {...props} {...validation} {...focus} type={field.kind} inputMode={field.kind === "number" ? "numeric" : undefined} />
       )}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )
 }

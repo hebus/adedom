@@ -135,7 +135,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
           <Card key={i}>
             <CardHeader><CardTitle><h3>{section.itemLabel} {i + 1}</h3></CardTitle></CardHeader>
             <CardContent>
-              <FieldGroup className="grid md:grid-cols-2">
+              <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
                 {section.fields.map((field) => {
                   const key = repeatKey(section.key, i, field.key)
                   return <FormField key={key} field={field} value={data[key]} onChange={(v) => onChange(key, v)} />
@@ -155,7 +155,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
     <Card>
       <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
       <CardContent>
-        <FieldGroup className="grid md:grid-cols-2">
+        <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
           {section.fields.map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)} />)}
         </FieldGroup>
       </CardContent>
