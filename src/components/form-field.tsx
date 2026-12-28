@@ -1,5 +1,6 @@
 import { createElement, useId, useState } from "react"
 import { CheckIcon } from "lucide-react"
+import { PhotoInput } from "@/components/photo-input"
 import { SignaturePad } from "@/components/signature-pad"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -42,6 +43,15 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
           ))}
         </ToggleGroup>
       </FieldSet>
+    )
+  }
+
+  if (field.kind === "photos") {
+    return (
+      <Field className={span}>
+        <FieldLabel className="items-center">{icon}{field.label}</FieldLabel>
+        <PhotoInput label={field.label} photos={Array.isArray(value) ? value : []} onChange={onChange} />
+      </Field>
     )
   }
 

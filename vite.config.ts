@@ -15,7 +15,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: "script",
       includeAssets: ["apple-touch-icon.png"],
-      workbox: { globPatterns: ["**/*.{js,css,html,png,woff2}"] },
+      workbox: { globPatterns: ["**/*.{js,css,html,png,woff2,wasm}"] },
       manifest: {
         name: "adédom · Évaluation des besoins",
         short_name: "Évaluation",
@@ -30,6 +30,8 @@ export default defineConfig({
       },
     }),
   ],
+  // L'encodeur WebP charge son .wasm par une URL relative au module.
+  optimizeDeps: { exclude: ["@jsquash/webp"] },
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),

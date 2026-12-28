@@ -1,6 +1,6 @@
 // Une notion = une icône, partout. Les icônes accompagnent le texte et sont masquées aux lecteurs d'écran.
 import {
-  AccessibilityIcon, ActivityIcon, BabyIcon, BathIcon, BedIcon, BrainIcon, BriefcaseIcon, BuildingIcon, BusIcon, CalendarDaysIcon,
+  AccessibilityIcon, ActivityIcon, BabyIcon, BathIcon, BedIcon, BrainIcon, BriefcaseIcon, BuildingIcon, BusIcon, CalendarDaysIcon, CameraIcon,
   CalendarIcon, CarIcon, ClipboardCheckIcon, ClipboardListIcon, ClockIcon, CloudSunIcon, CookingPotIcon, DoorOpenIcon,
   DropletIcon, EarIcon, FileTextIcon, FlameIcon, FootprintsIcon, GamepadIcon, HandHeartIcon, HashIcon, HeartHandshakeIcon,
   HeartPulseIcon, HospitalIcon, HouseIcon, IdCardIcon, LandmarkIcon, LinkIcon, ListChecksIcon, MailIcon, MapPinIcon,
@@ -49,6 +49,7 @@ const BY_KEY: [RegExp, LucideIcon][] = [
 ]
 
 export function fieldIcon({ kind, key }: Field): LucideIcon {
+  if (kind === "photos") return CameraIcon
   if (kind === "tel") return PhoneIcon
   if (kind === "email") return MailIcon
   if (kind === "date") return CalendarIcon

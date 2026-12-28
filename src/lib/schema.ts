@@ -6,7 +6,7 @@ export type Data = Record<string, Value>
 type Condition = { showIf?: { key: string; option: string } }
 
 export type Field = Condition & (
-  | { kind: "text" | "tel" | "email" | "date" | "number" | "hours" | "textarea" | "signature"; key: string; label: string; wide?: boolean }
+  | { kind: "text" | "tel" | "email" | "date" | "number" | "hours" | "textarea" | "signature" | "photos"; key: string; label: string; wide?: boolean }
   | { kind: "single" | "multi"; key: string; label: string; options: string[]; wide?: boolean }
 )
 
@@ -20,6 +20,7 @@ export type Step = { id: string; title: string; sections: Section[] }
 type Kind = "text" | "tel" | "email" | "date" | "number" | "hours" | "textarea" | "signature"
 const f = (kind: Kind) => (key: string, label: string): Field => ({ kind, key, label, wide: kind === "textarea" || kind === "signature" })
 const text = f("text"), tel = f("tel"), email = f("email"), date = f("date"), num = f("number"), hours = f("hours"), area = f("textarea"), sign = f("signature")
+const photos = (key: string, label: string): Field => ({ kind: "photos", key, label, wide: true })
 const single = (key: string, label: string, options: string[]): Field => ({ kind: "single", key, label, options, wide: true })
 const multi = (key: string, label: string, options: string[]): Field => ({ kind: "multi", key, label, options, wide: true })
 const ouiNon = (key: string, label: string): Field => ({ kind: "single", key, label, options: ["Oui", "Non"] })
@@ -139,8 +140,8 @@ export const STEPS: Step[] = [
   ] },
   { id: "logement", title: "Logement et transports", sections: [
     { title: "Logement", fields: [
-      text("logement.eau", "Localisation vanne d'arrêt d'eau"), text("logement.electricite", "Localisation compteur électrique"),
-      text("logement.gaz", "Localisation vanne d'arrêt de gaz"),
+      text("logement.eau", "Localisation vanne d'arrêt d'eau"), photos("logement.eau.photos", "Photos : vanne d'arrêt d'eau"), text("logement.electricite", "Localisation compteur électrique"), photos("logement.electricite.photos", "Photos : compteur électrique"),
+      text("logement.gaz", "Localisation vanne d'arrêt de gaz"), photos("logement.gaz.photos", "Photos : vanne d'arrêt de gaz"),
       multi("logement.acces", "Accès", ["Marches", "Escaliers", "Étage avec ascenseur", "Autre"]),
       multi("logement.difficultes", "Difficultés dans les pièces à vivre et les espaces de circulation", [
         "Présence de marches", "Tapis ou mobiliers gênant les déplacements", "Difficulté de fermeture des volets",

@@ -3,12 +3,14 @@ import { Button } from "@/components/ui/button"
 import { STEP_ICONS } from "@/lib/icons"
 import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Field, type Section } from "@/lib/schema"
 
-type Row = { label: string; value: string; image?: boolean }
+type Row = { label: string; value: string; images?: string[] }
 
 function rows(section: Section, data: Data): Row[] {
   const row = (field: Field, key: string, prefix = ""): Row => {
     const v = data[key]
-    return { label: prefix + field.label, value: Array.isArray(v) ? v.join(", ") : String(v ?? ""), image: field.kind === "signature" }
+    const value = Array.isArray(v) ? v.join(", ") : String(v ?? "")
+    const images = field.kind === "photos" ? (Array.isArray(v) ? v : []) : field.kind === "signature" && value ? [value] : undefined
+    return { label: prefix + field.label, value, images }
   }
   if (section.type === "planning") {
     return JOURS.map((jour) => ({
@@ -45,7 +47,9 @@ export function Recap({ data }: { data: Data }) {
                   {s.rows.map((r) => (
                     <div key={r.label} className="py-1">
                       <dt className="text-sm text-muted-foreground">{r.label}</dt>
-                      <dd className="whitespace-pre-wrap">{r.image ? <img src={r.value} alt={r.label} className="w-64" /> : r.value}</dd>
+                      <dd className="flex flex-wrap gap-2 whitespace-pre-wrap">
+                        {r.images ? r.images.map((src, i) => <img key={i} src={src} alt={`${r.label} ${i + 1}`} className="w-64 max-w-full" />) : r.value}
+                      </dd>
                     </div>
                   ))}
                 </dl>
