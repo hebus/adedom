@@ -1,6 +1,6 @@
 import { PrinterIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { CRENEAUX, JOURS, STEPS, displayName, planningKey, repeatCount, repeatKey, type Data, type Field, type Section } from "@/lib/schema"
+import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Field, type Section } from "@/lib/schema"
 
 type Row = { label: string; value: string; image?: boolean }
 
@@ -19,7 +19,7 @@ function rows(section: Section, data: Data): Row[] {
     return Array.from({ length: repeatCount(data, section) }, (_, i) =>
       section.fields.map((f) => row(f, repeatKey(section.key, i, f.key), `${section.itemLabel} ${i + 1} · `))).flat()
   }
-  return section.fields.map((f) => row(f, f.key))
+  return section.fields.filter((f) => isVisible(f, data)).map((f) => row(f, f.key))
 }
 
 /** Seules les réponses renseignées sont reprises. L'impression iOS permet d'enregistrer en PDF. */

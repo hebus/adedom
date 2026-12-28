@@ -2,9 +2,13 @@
 export type Value = string | string[] | boolean
 export type Data = Record<string, Value>
 
-export type Field =
+/** Le champ n'est affiché que si `option` est cochée dans le champ `key`. */
+type Condition = { showIf?: { key: string; option: string } }
+
+export type Field = Condition & (
   | { kind: "text" | "tel" | "email" | "date" | "number" | "textarea" | "signature"; key: string; label: string; wide?: boolean }
   | { kind: "single" | "multi"; key: string; label: string; options: string[]; wide?: boolean }
+)
 
 export type Section =
   | { type?: "fields"; title: string; fields: Field[] }
@@ -36,6 +40,16 @@ const ACTES = [
 ]
 export const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 export const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Nuit"]
+
+const AIDE_PERSONNE = "Aide à la personne"
+const AIDE_DOMESTIQUE = "Aide pour les activités domestiques"
+const si = (option: string, field: Field): Field => ({ ...field, showIf: { key: "plan.types", option } })
+
+export function isVisible({ showIf }: Field, data: Data) {
+  if (!showIf) return true
+  const value = data[showIf.key]
+  return Array.isArray(value) && value.includes(showIf.option)
+}
 
 export const STEPS: Step[] = [
   { id: "identite", title: "Identité et contacts", sections: [
@@ -161,16 +175,16 @@ export const STEPS: Step[] = [
   ] },
   { id: "plan", title: "Plan d'aide et planning", sections: [
     { title: "Plan d'aide d'intervention et préconisations", fields: [
-      multi("plan.types", "Types d'aide", ["Aide à la personne", "Aide pour les activités domestiques"]),
-      multi("plan.personne", "Aide à la personne", [
+      multi("plan.types", "Types d'aide", [AIDE_PERSONNE, AIDE_DOMESTIQUE]),
+      si(AIDE_PERSONNE, multi("plan.personne", "Aide à la personne", [
         "Prise des repas / médicaments (préparés par l'aidant ou l'IDE)", "Toilette", "Changes", "Habillage", "Transferts",
         "Accompagnement à l'intérieur", "Accompagnement à l'extérieur", "Compagnie", "Activités (jeux, lecture…)", "Autres",
-      ]),
-      text("plan.personneAutres", "Aide à la personne : autres"),
-      multi("plan.domestique", "Activités domestiques", [
+      ])),
+      si(AIDE_PERSONNE, text("plan.personneAutres", "Aide à la personne : autres")),
+      si(AIDE_DOMESTIQUE, multi("plan.domestique", "Activités domestiques", [
         "Entretien du logement", "Entretien du linge", "Préparation des repas", "Courses", "Démarches administratives", "Autres",
-      ]),
-      text("plan.domestiqueAutres", "Activités domestiques : autres"),
+      ])),
+      si(AIDE_DOMESTIQUE, text("plan.domestiqueAutres", "Activités domestiques : autres")),
       area("plan.notes", "Préconisations détaillées"),
       date("plan.debut", "Date de début de l'intervention"), text("plan.heures", "Nombre d'heures"), text("plan.aide", "Aide"),
     ] },

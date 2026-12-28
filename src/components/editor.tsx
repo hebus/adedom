@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { db, setField, type Dossier } from "@/lib/db"
-import { CRENEAUX, JOURS, STEPS, displayName, planningKey, repeatCount, repeatKey, type Data, type Section, type Value } from "@/lib/schema"
+import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Section, type Value } from "@/lib/schema"
 
 export function Editor({ id, step }: { id: string; step?: string }) {
   const record = useLiveQuery(async () => (await db.dossiers.get(id)) ?? null, [id])
@@ -172,7 +172,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
       <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
       <CardContent>
         <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
-          {section.fields.map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)} />)}
+          {section.fields.filter((field) => isVisible(field, data)).map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)} />)}
         </FieldGroup>
       </CardContent>
     </Card>
