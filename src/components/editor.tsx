@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
-import { ArrowLeftIcon, ArrowRightIcon, FileTextIcon, ListIcon, PlusIcon } from "lucide-react"
+import { cn } from "cn"
+import { ArrowLeftIcon, ArrowRightIcon, ListIcon, PlusIcon } from "lucide-react"
 import { FormField } from "@/components/form-field"
 import { Recap } from "@/components/recap"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -43,7 +44,7 @@ function Form({ record, step }: { record: Dossier; step?: string }) {
         const active = recap ? s.id === "recap" : s.id === current.id
         return (
           <a key={s.id} href={href(s.id)} onClick={() => setMenu(false)} aria-current={active ? "step" : undefined}
-            className={buttonVariants({ variant: active ? "default" : "ghost", className: "h-auto min-h-11 justify-start py-2 whitespace-normal" })}>
+            className={cn(buttonVariants({ variant: active ? "default" : "ghost" }), "h-auto min-h-11 justify-start py-2 whitespace-normal")}>
             {i < STEPS.length ? `${i + 1}. ` : ""}{s.title}
           </a>
         )
@@ -80,21 +81,33 @@ function Form({ record, step }: { record: Dossier; step?: string }) {
             <>
               <h1 className="text-2xl font-semibold">{current.title}</h1>
               {current.sections.map((section) => <SectionView key={section.title} section={section} data={data} onChange={change} />)}
-              <div className="flex justify-between gap-2">
-                {index > 0 ? (
-                  <a href={href(STEPS[index - 1].id)} className={buttonVariants({ variant: "outline" })}><ArrowLeftIcon data-icon="inline-start" />Précédent</a>
-                ) : <span />}
-                {index < STEPS.length - 1 ? (
-                  <a href={href(STEPS[index + 1].id)} className={buttonVariants()}>Suivant<ArrowRightIcon data-icon="inline-end" /></a>
-                ) : (
-                  <a href={href("recap")} className={buttonVariants()}><FileTextIcon data-icon="inline-start" />Récapitulatif</a>
-                )}
+              <div className="grid grid-cols-2 gap-2">
+                {index > 0 && <StepLink direction="Précédent" title={STEPS[index - 1].title} href={href(STEPS[index - 1].id)} />}
+                <StepLink direction="Suivant" title={STEPS[index + 1]?.title ?? "Récapitulatif"} href={href(STEPS[index + 1]?.id ?? "recap")} />
               </div>
             </>
           )}
         </main>
       </div>
     </div>
+  )
+}
+
+function StepLink({ direction, title, href }: { direction: "Précédent" | "Suivant"; title: string; href: string }) {
+  const next = direction === "Suivant"
+  return (
+    <a href={href} className={cn(
+      buttonVariants({ variant: next ? "default" : "outline" }),
+      "h-auto min-h-14 min-w-0 shrink py-2 whitespace-normal",
+      next ? "col-start-2 justify-end text-right" : "justify-start text-left",
+    )}>
+      {!next && <ArrowLeftIcon data-icon="inline-start" />}
+      <span className="flex min-w-0 flex-col">
+        <span className="text-xs font-normal">{direction}</span>
+        <span>{title}</span>
+      </span>
+      {next && <ArrowRightIcon data-icon="inline-end" />}
+    </a>
   )
 }
 
