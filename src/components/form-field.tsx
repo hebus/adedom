@@ -111,7 +111,7 @@ export function FormField({ field, value, onChange, mapAddress, zip }: Props) {
           ))}
         </div>
       )}
-      {/(adresse|coordonnees|representant|contact)$/.test(field.key) && <MapLinks label={field.label} address={mapAddress ?? props.value} />}
+      {mapAddress !== undefined && <MapLinks label="Adresse" address={mapAddress} />}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )

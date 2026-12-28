@@ -126,14 +126,14 @@ function StepIcon({ id, className = "size-4 shrink-0" }: { id: string; className
   return <Icon aria-hidden="true" className={className} />
 }
 
-/** Code postal et ville voisins d'un champ d'adresse ou de ville. */
+/** Pour un champ « Ville » : son code postal, et l'adresse complète des boutons d'itinéraire. */
 function location(key: string, data: Data) {
-  const prefix = key.replace(/(adresse|contact|ville)$/, "")
-  if (prefix === key) return {}
+  if (!key.endsWith("ville")) return {}
+  const prefix = key.slice(0, -"ville".length)
   const zip = String(data[`${prefix}codePostal`] ?? "")
-  // L'itinéraire a besoin de l'adresse complète, saisie en plusieurs champs.
-  const mapAddress = key.endsWith("ville") ? undefined : [data[key], zip, data[`${prefix}ville`]].map((v) => v ?? "").join("\n")
-  return { zip, mapAddress }
+  // Chez les professionnels, la voie est saisie dans « contact ».
+  const street = data[`${prefix}adresse`] ?? data[`${prefix}contact`] ?? ""
+  return { zip, mapAddress: [street, zip, data[key] ?? ""].join("\n") }
 }
 
 function SectionView({ stepId, section, data, onChange }: { stepId: string; section: Section; data: Data; onChange: (k: string, v: Value) => void }) {
