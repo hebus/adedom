@@ -1,0 +1,164 @@
+import { useEffect, useState } from "react"
+import { useLiveQuery } from "dexie-react-hooks"
+import { ArrowLeftIcon, ArrowRightIcon, FileTextIcon, ListIcon, PlusIcon } from "lucide-react"
+import { FormField } from "@/components/form-field"
+import { Recap } from "@/components/recap"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { FieldGroup } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Progress } from "@/components/ui/progress"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { db, setField, type Dossier } from "@/lib/db"
+import { CRENEAUX, JOURS, STEPS, displayName, planningKey, repeatCount, repeatKey, type Data, type Section, type Value } from "@/lib/schema"
+
+export function Editor({ id, step }: { id: string; step?: string }) {
+  const record = useLiveQuery(async () => (await db.dossiers.get(id)) ?? null, [id])
+  if (record === undefined) return null
+  if (record === null) return <p className="p-4">Dossier introuvable. <a className="underline" href="#/">Retour</a></p>
+  // La clé réinitialise la saisie affichée quand le serveur remplace les données.
+  return <Form key={record.pulledAt ?? "local"} record={record} step={step} />
+}
+
+function Form({ record, step }: { record: Dossier; step?: string }) {
+  // Valeurs saisies sur cet écran, affichées sans attendre IndexedDB (le curseur ne saute pas).
+  const [typed, setTyped] = useState<Data>({})
+  const [menu, setMenu] = useState(false)
+  const data = { ...record.data, ...typed }
+  const recap = step === "recap"
+  const index = Math.max(0, STEPS.findIndex((s) => s.id === step))
+  const current = STEPS[index]
+  const href = (s: string) => `#/d/${record.id}/${s}`
+
+  useEffect(() => { window.scrollTo(0, 0) }, [step])
+
+  function change(key: string, value: Value) {
+    setTyped((t) => ({ ...t, [key]: value }))
+    void setField(record.id, key, value)
+  }
+
+  const nav = (
+    <nav aria-label="Étapes du dossier" className="flex flex-col gap-1">
+      {[...STEPS, { id: "recap", title: "Récapitulatif" }].map((s, i) => {
+        const active = recap ? s.id === "recap" : s.id === current.id
+        return (
+          <a key={s.id} href={href(s.id)} onClick={() => setMenu(false)} aria-current={active ? "step" : undefined}
+            className={buttonVariants({ variant: active ? "default" : "ghost", className: "h-auto min-h-11 justify-start py-2 whitespace-normal" })}>
+            {i < STEPS.length ? `${i + 1}. ` : ""}{s.title}
+          </a>
+        )
+      })}
+    </nav>
+  )
+
+  return (
+    <div className="min-h-svh">
+      <header className="sticky top-0 z-10 border-b bg-background pt-[env(safe-area-inset-top)] print:hidden">
+        <div className="mx-auto flex max-w-5xl items-center gap-2 p-2">
+          <a href="#/" aria-label="Retour aux dossiers" className={buttonVariants({ variant: "ghost", size: "icon" })}><ArrowLeftIcon /></a>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{displayName(data)}</p>
+            <p className="text-sm text-muted-foreground">Enregistré sur l'appareil</p>
+          </div>
+          <Sheet open={menu} onOpenChange={setMenu}>
+            <SheetTrigger render={<Button variant="outline" className="md:hidden" />}>
+              <ListIcon data-icon="inline-start" />Étapes
+            </SheetTrigger>
+            <SheetContent className="overflow-y-auto">
+              <SheetHeader><SheetTitle>Étapes</SheetTitle></SheetHeader>
+              <div className="px-4 pb-4">{nav}</div>
+            </SheetContent>
+          </Sheet>
+        </div>
+        {!recap && <Progress value={((index + 1) / STEPS.length) * 100} aria-label={`Étape ${index + 1} sur ${STEPS.length}`} />}
+      </header>
+
+      <div className="mx-auto flex max-w-5xl gap-6 p-4">
+        <aside className="hidden w-60 shrink-0 md:block print:hidden"><div className="sticky top-24">{nav}</div></aside>
+        <main className="flex min-w-0 flex-1 flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
+          {recap ? <Recap data={data} /> : (
+            <>
+              <h1 className="text-2xl font-semibold">{current.title}</h1>
+              {current.sections.map((section) => <SectionView key={section.title} section={section} data={data} onChange={change} />)}
+              <div className="flex justify-between gap-2">
+                {index > 0 ? (
+                  <a href={href(STEPS[index - 1].id)} className={buttonVariants({ variant: "outline" })}><ArrowLeftIcon data-icon="inline-start" />Précédent</a>
+                ) : <span />}
+                {index < STEPS.length - 1 ? (
+                  <a href={href(STEPS[index + 1].id)} className={buttonVariants()}>Suivant<ArrowRightIcon data-icon="inline-end" /></a>
+                ) : (
+                  <a href={href("recap")} className={buttonVariants()}><FileTextIcon data-icon="inline-start" />Récapitulatif</a>
+                )}
+              </div>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function SectionView({ section, data, onChange }: { section: Section; data: Data; onChange: (k: string, v: Value) => void }) {
+  if (section.type === "planning") {
+    return (
+      <Card>
+        <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">{section.note}</p>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {JOURS.map((jour) => (
+              <fieldset key={jour} className="flex flex-col gap-2 rounded-lg border p-3">
+                <legend className="px-1 font-medium">{jour}</legend>
+                {CRENEAUX.map((creneau) => {
+                  const key = planningKey(jour, creneau)
+                  return (
+                    <label key={key} className="flex items-center gap-2 text-sm">
+                      <span className="w-20 shrink-0">{creneau}</span>
+                      <Input value={String(data[key] ?? "")} onChange={(e) => onChange(key, e.target.value)} />
+                    </label>
+                  )
+                })}
+              </fieldset>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (section.type === "repeat") {
+    const count = repeatCount(data, section.key, section.min)
+    return (
+      <>
+        <h2 className="text-lg font-medium">{section.title}</h2>
+        {Array.from({ length: count }, (_, i) => (
+          <Card key={i}>
+            <CardHeader><CardTitle><h3>{section.itemLabel} {i + 1}</h3></CardTitle></CardHeader>
+            <CardContent>
+              <FieldGroup className="grid md:grid-cols-2">
+                {section.fields.map((field) => {
+                  const key = repeatKey(section.key, i, field.key)
+                  return <FormField key={key} field={field} value={data[key]} onChange={(v) => onChange(key, v)} />
+                })}
+              </FieldGroup>
+            </CardContent>
+          </Card>
+        ))}
+        <Button variant="outline" onClick={() => onChange(`${section.key}.count`, String(count + 1))}>
+          <PlusIcon data-icon="inline-start" />Ajouter : {section.itemLabel.toLowerCase()}
+        </Button>
+      </>
+    )
+  }
+
+  return (
+    <Card>
+      <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
+      <CardContent>
+        <FieldGroup className="grid md:grid-cols-2">
+          {section.fields.map((field) => <FormField key={field.key} field={field} value={data[field.key]} onChange={(v) => onChange(field.key, v)} />)}
+        </FieldGroup>
+      </CardContent>
+    </Card>
+  )
+}

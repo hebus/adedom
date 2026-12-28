@@ -1,0 +1,212 @@
+// Transcription du « Dossier d'évaluation des besoins » V2 (05/04/2018), 8 pages.
+export type Value = string | string[] | boolean
+export type Data = Record<string, Value>
+
+export type Field =
+  | { kind: "text" | "tel" | "email" | "date" | "number" | "textarea" | "signature"; key: string; label: string; wide?: boolean }
+  | { kind: "single" | "multi"; key: string; label: string; options: string[]; wide?: boolean }
+
+export type Section =
+  | { type?: "fields"; title: string; fields: Field[] }
+  | { type: "repeat"; title: string; key: string; itemLabel: string; min: number; fields: Field[] }
+  | { type: "planning"; title: string; note: string }
+
+export type Step = { id: string; title: string; sections: Section[] }
+
+type Kind = "text" | "tel" | "email" | "date" | "number" | "textarea" | "signature"
+const f = (kind: Kind) => (key: string, label: string): Field => ({ kind, key, label, wide: kind === "textarea" || kind === "signature" })
+const text = f("text"), tel = f("tel"), email = f("email"), date = f("date"), num = f("number"), area = f("textarea"), sign = f("signature")
+const single = (key: string, label: string, options: string[]): Field => ({ kind: "single", key, label, options, wide: true })
+const multi = (key: string, label: string, options: string[]): Field => ({ kind: "multi", key, label, options, wide: true })
+const ouiNon = (key: string, label: string): Field => ({ kind: "single", key, label, options: ["Oui", "Non"] })
+
+const personne = (p: string): Field[] => [
+  text(`${p}.nom`, "Nom"), text(`${p}.prenom`, "Prénom"),
+  area(`${p}.coordonnees`, "Coordonnées"), text(`${p}.lien`, "Lien avec la personne accompagnée"),
+]
+
+const PROFESSIONNELS = [
+  "Médecin traitant", "Soins infirmiers (IDE - SSIAD)", "Paramédicaux", "HAD", "Équipe spécialisée Alzheimer",
+  "Hôpital de jour", "Télé assistance", "Portage de repas", "Accueil de jour", "Accompagnement", "Autres",
+]
+const ACTES = [
+  "Transferts", "Déplacement à l'intérieur", "Toilette", "Élimination", "Habillage", "Cuisine", "Alimentation",
+  "Suivi du traitement", "Ménage", "Alerter", "Déplacement à l'extérieur", "Transports",
+  "Activités du temps libre", "Achats", "Gestion (budget…)", "Orientation", "Cohérence",
+]
+export const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+export const CRENEAUX = ["Matin", "Midi", "Après-midi", "Soir", "Nuit"]
+
+export const STEPS: Step[] = [
+  { id: "identite", title: "Identité et contacts", sections: [
+    { title: "Identité de la personne accompagnée", fields: [
+      text("id.nomNaissance", "Nom de naissance"), text("id.nomUsage", "Nom d'usage"),
+      text("id.prenoms", "Prénoms"), date("id.naissance", "Date de naissance"),
+      area("id.adresse", "Adresse"), tel("id.telephone", "Téléphone fixe / portable"),
+      text("id.nss", "N° de sécurité sociale"), email("id.mail", "Adresse mail"),
+    ] },
+    { title: "Tiers rencontrés ou contactés", fields: personne("tiers") },
+    { title: "Personne référente", fields: personne("referent") },
+  ] },
+  { id: "circonstances", title: "Circonstances", sections: [
+    { title: "Circonstance de l'évaluation", fields: [
+      single("eval.nature", "Nature de l'évaluation", ["Première évaluation", "Évaluation annuelle", "Urgence"]),
+      multi("eval.origine", "Origine de la demande", ["La personne", "La famille", "Un professionnel", "L'association"]),
+      multi("eval.motifs", "Motifs", [
+        "Dégradation de l'état de santé ou de l'autonomie de la personne", "Événement et situations de rupture",
+        "Hospitalisation récente", "Changement de lieu de vie", "Départ / décès d'un proche",
+        "Perte d'autonomie / maladie d'un proche", "Entrée du conjoint en établissement", "Épuisement de l'aidant", "Autre",
+      ]),
+      area("eval.commentaires", "Commentaires"),
+    ] },
+  ] },
+  { id: "expression", title: "Expression et vie sociale", sections: [
+    { title: "Expression de la personne (souhaits, projets…)", fields: [
+      ouiNon("expr.capacite", "Capacité d'expression"),
+      area("expr.texte", "Expression de la personne évaluée"),
+      multi("expr.demandes", "Demandes en cours", ["EHPAD", "Accueil de jour", "Autres"]),
+      area("expr.commentaires", "Commentaires"),
+    ] },
+    { title: "Environnement social de la personne", fields: [
+      multi("social.famille", "Situation familiale", ["Marié(e)", "Pacsé(e)", "En concubinage", "Célibataire", "Séparé(e)", "Divorcé(e)", "Veuf-ve"]),
+      multi("social.modeVie", "Mode de vie", [
+        "Vit seul", "Vit avec une personne autonome", "Vit chez une autre personne", "Conjoint en établissement",
+        "Vit avec une personne en perte d'autonomie ou en situation de handicap",
+      ]),
+      area("social.commentaires", "Commentaires"),
+      num("social.nbEnfants", "Nombre d'enfants"),
+    ] },
+    { type: "repeat", title: "Enfants", key: "enfants", itemLabel: "Enfant", min: 1, fields: [
+      text("identite", "Identité"), area("coordonnees", "Coordonnées"), area("contacts", "Nature et fréquence des contacts"),
+    ] },
+    { title: "Relations sociales", fields: [
+      ouiNon("social.isolement", "Isolement"),
+      area("social.entourage", "Entourage, bénévoles (nature et fréquence des contacts)"),
+    ] },
+    { title: "Activités / occupations", fields: [
+      ouiNon("activites.exterieur", "Participation à des activités à l'extérieur"),
+      ouiNon("activites.domicile", "Participation à des activités au domicile"),
+      area("activites.details", "Précisions sur les activités"),
+      ouiNon("activites.animaux", "Présence d'animaux"),
+    ] },
+  ] },
+  { id: "protection", title: "Protection et budget", sections: [
+    { title: "Protection administrative ou juridique", fields: [
+      multi("protection.mesures", "Mesures en place", [
+        "Mesure d'accompagnement social personnalisé ou judiciaire (MASP ou MAJ)", "Mandat de protection future",
+        "Habilitation familiale", "Sauvegarde de justice", "Curatelle simple", "Curatelle renforcée", "Tutelle",
+      ]),
+      area("protection.representant", "Coordonnées du représentant légal"),
+    ] },
+    { title: "Situation administrative et budgétaire", fields: [
+      text("admin.retraite", "Caisse de retraite"), text("admin.complementaire", "Protection complémentaire"),
+      text("admin.dependance", "Assurance dépendance"),
+      area("admin.droits", "Droits et prestations ouverts ou demande en cours (APA, MDPH, CAF…)"),
+      area("admin.budget", "Situation budgétaire actuelle"),
+    ] },
+  ] },
+  { id: "aides", title: "Aides actuelles", sections: [
+    { type: "repeat", title: "Aide apportée par l'entourage", key: "entourage", itemLabel: "Aidant", min: 2, fields: [
+      text("identite", "Identité"), text("lien", "Lien"), area("adresse", "Adresse"),
+      tel("telephone", "Téléphone fixe / portable"), email("mail", "Adresse mail"),
+      area("aide", "Nature et fréquence de l'aide apportée"),
+      ouiNon("indispensable", "Aide indispensable"),
+      area("relais", "Possibilité de relais (par un aidant non professionnel)"),
+    ] },
+    ...PROFESSIONNELS.map((label, i): Section => ({ title: label, fields: [
+      area(`pro.${i}.contact`, "Nom et coordonnées"), area(`pro.${i}.taches`, "Nature des tâches, soins, fréquence"),
+    ] })),
+    { title: "Aides techniques existantes", fields: [
+      area("tech.mobilite", "Aide à la mobilité, aux transferts et à l'installation"),
+      area("tech.sanitaires", "Aide pour les sanitaires"),
+      area("tech.communication", "Aide pour la communication et la lecture"),
+      area("tech.prehension", "Aide à la préhension, l'habillage et les activités courantes"),
+    ] },
+  ] },
+  { id: "logement", title: "Logement et transports", sections: [
+    { title: "Logement", fields: [
+      text("logement.eau", "Localisation vanne d'arrêt d'eau"), text("logement.electricite", "Localisation compteur électrique"),
+      text("logement.gaz", "Localisation vanne d'arrêt de gaz"),
+      multi("logement.acces", "Accès", ["Marches", "Escaliers", "Étage avec ascenseur", "Autre"]),
+      multi("logement.difficultes", "Difficultés dans les pièces à vivre et les espaces de circulation", [
+        "Présence de marches", "Tapis ou mobiliers gênant les déplacements", "Difficulté de fermeture des volets",
+        "Sols défectueux (glissants, vétustes)", "Équipement inadapté, vétuste ou absent", "Autres éléments posant des difficultés",
+      ]),
+      area("logement.details", "Précisions sur les difficultés"),
+      multi("logement.sanitaires", "Sanitaires", ["Absence de salle de bain ou de salle d'eau", "Baignoire ou douche inadaptée", "WC inadaptés", "WC absents"]),
+    ] },
+    { title: "Transports", fields: [
+      ouiNon("transport.collectif", "Transports collectifs accessibles"), ouiNon("transport.collectifUsage", "Utilisation des transports collectifs"),
+      ouiNon("transport.vehicule", "Véhicule individuel"), ouiNon("transport.vehiculeUsage", "Utilisation du véhicule individuel"),
+      area("transport.commerces", "Proximité des commerces et services / habitudes"),
+    ] },
+  ] },
+  { id: "actes", title: "Actes quotidiens", sections: ACTES.map((label, i): Section => ({ title: label, fields: [
+    single(`acte.${i}.niveau`, "Réalisation", ["Fait seul", "Fait avec", "Ne fait pas"]),
+    area(`acte.${i}.note`, "Précisions"),
+  ] })) },
+  { id: "aidants", title: "Proches aidants", sections: [
+    { type: "repeat", title: "Situation et besoins des proches aidants", key: "aidants", itemLabel: "Proche aidant", min: 1, fields: [
+      text("identite", "Identité"), area("coordonnees", "Coordonnées"),
+      text("lien", "Lien de parenté ou de proximité"), num("age", "Âge"),
+      multi("famille", "Situation familiale", ["Vit seul", "Vit en couple", "A des enfants ou des personnes à charge", "Est aidant d'autres personnes"]),
+      single("lieuVie", "Lieu de vie", ["Cohabitation avec l'aidé", "Grande proximité", "Proximité", "Éloignement"]),
+      area("vieFamiliale", "Vie familiale et socio-économique de l'aidant"),
+      area("viePro", "Vie professionnelle de l'aidant"),
+      area("sante", "Santé de l'aidant (ressentie et objective)"),
+      area("ressenti", "Ressenti : pérennité de l'aide, sentiment d'isolement, articulation avec l'entourage professionnel ou non"),
+      area("projets", "Perspectives et projets de l'aidant"),
+      area("besoins", "Les besoins identifiés"),
+    ] },
+  ] },
+  { id: "plan", title: "Plan d'aide et planning", sections: [
+    { title: "Plan d'aide d'intervention et préconisations", fields: [
+      multi("plan.types", "Types d'aide", ["Aide à la personne", "Aide pour les activités domestiques"]),
+      multi("plan.personne", "Aide à la personne", [
+        "Prise des repas / médicaments (préparés par l'aidant ou l'IDE)", "Toilette", "Changes", "Habillage", "Transferts",
+        "Accompagnement à l'intérieur", "Accompagnement à l'extérieur", "Compagnie", "Activités (jeux, lecture…)", "Autres",
+      ]),
+      text("plan.personneAutres", "Aide à la personne : autres"),
+      multi("plan.domestique", "Activités domestiques", [
+        "Entretien du logement", "Entretien du linge", "Préparation des repas", "Courses", "Démarches administratives", "Autres",
+      ]),
+      text("plan.domestiqueAutres", "Activités domestiques : autres"),
+      area("plan.notes", "Préconisations détaillées"),
+      date("plan.debut", "Date de début de l'intervention"), text("plan.heures", "Nombre d'heures"), text("plan.aide", "Aide"),
+    ] },
+    { type: "planning", title: "Planning souhaité", note: "Le service des plannings fera de son mieux pour respecter les horaires souhaités. Les créneaux du matin, du midi et du soir sont en priorité réservés aux aides à la personne ; l'entretien du logement, du linge et les courses sont préférables l'après-midi." },
+    { title: "Aides techniques à mettre en place", fields: [
+      multi("mettre.tech", "Aides techniques", [
+        "Drap de glisse (rehausser une personne au lit)", "Verticalisateur", "Lève-personne", "Siège pivotant (baignoire)",
+        "Tabouret (douche)", "Bassin gonflable / nettoyage des cheveux au lit", "Autres",
+      ]),
+      text("mettre.techAutres", "Aides techniques : autres"),
+      multi("mettre.preco", "Autres préconisations", [
+        "Soins infirmiers (soins d'escarres, bande de contention…)", "Autres interventions paramédicales (pédicure, kiné…)",
+        "Prise de contact avec France Alzheimer", "Droit au répit pour les proches aidants (contacter le conseil départemental)",
+      ]),
+    ] },
+  ] },
+  { id: "signatures", title: "Signatures", sections: [
+    { title: "Signatures", fields: [date("sig.date", "Date")] },
+    { title: "La personne aidée (ou son représentant légal)", fields: [text("sig.personneNom", "Nom et prénom"), sign("sig.personne", "Signature de la personne aidée")] },
+    { title: "L'association", fields: [text("sig.assoNom", "Nom et prénom"), sign("sig.asso", "Signature de l'association")] },
+  ] },
+]
+
+export const planningKey = (jour: string, creneau: string) => `planning.${jour}.${creneau}`
+export const repeatKey = (section: string, index: number, key: string) => `${section}.${index}.${key}`
+
+/** Nombre d'éléments à afficher : le minimum du papier, ou davantage si l'utilisateur en a ajouté. */
+export function repeatCount(data: Data, key: string, min: number) {
+  let max = Math.max(min, Number(data[`${key}.count`] ?? 0))
+  for (const k of Object.keys(data)) {
+    const [section, index, field] = k.split(".")
+    if (section === key && field) max = Math.max(max, Number(index) + 1)
+  }
+  return max
+}
+
+export function displayName(data: Data) {
+  return [data["id.nomUsage"] || data["id.nomNaissance"], data["id.prenoms"]].filter(Boolean).join(" ") || "Sans nom"
+}
