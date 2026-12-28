@@ -1,6 +1,7 @@
 import { PrinterIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { STEP_ICONS } from "@/lib/icons"
+import { NIR_KEY, maskNir } from "@/lib/nir"
 import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, upgradeData, type Data, type Field, type Section } from "@/lib/schema"
 
 type Row = { label: string; value: string; images?: string[] }
@@ -8,7 +9,8 @@ type Row = { label: string; value: string; images?: string[] }
 function rows(section: Section, data: Data): Row[] {
   const row = (field: Field, key: string, prefix = ""): Row => {
     const v = data[key]
-    const value = Array.isArray(v) ? v.join(", ") : String(v ?? "")
+    const text = Array.isArray(v) ? v.join(", ") : String(v ?? "")
+    const value = key === NIR_KEY ? maskNir(text) : text
     const images = field.kind === "photos" ? (Array.isArray(v) ? v : []) : field.kind === "signature" && value ? [value] : undefined
     return { label: prefix + field.label, value, images }
   }

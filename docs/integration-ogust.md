@@ -36,7 +36,7 @@ La documentation ne mentionne ni environnement de test, ni objet « prospect »,
 | `first_name` | `id.prenoms` | |
 | `maiden_name` | `id.nomNaissance` | |
 | `date_of_birth` | `id.naissance` | `AAAAMMJJ` |
-| `social_insurance_number` | `id.nss` | retirer les espaces |
+| `social_insurance_number` | `id.nss` | retirer les espaces ; chiffré sur l'appareil de saisie (voir ci-dessous) |
 | `email` | `id.mail` | |
 | `landline`, `mobile_phone` | `id.telephoneFixe`, `id.mobile` | |
 | `main_address` * | `id.adresse`, `id.complement`, `id.codePostal`, `id.ville` | `line`, `supplement`, `zip`, `city` ; `type` lu avec `getList` |
@@ -94,6 +94,9 @@ Principes :
 - **Sens unique**, sur action explicite : un brouillon synchronisé ne doit pas créer de fiche.
 - Après la création, Ogust fait foi : pas de mise à jour automatique d'une fiche existante.
 - L'export est distinct de `Remote` (`src/lib/sync.ts`), qui sert au stockage des dossiers.
+
+**Numéro de sécurité sociale.** Il n'est pas synchronisé : l'envoi vers Ogust devra partir de l'appareil
+de saisie, qui le déchiffre, le transmet puis l'efface (à faire avec l'export).
 
 ## Autres voies
 

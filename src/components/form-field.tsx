@@ -5,7 +5,7 @@ import { MapLinks } from "@/components/map-links"
 import { PhotoInput } from "@/components/photo-input"
 import { SignaturePad } from "@/components/signature-pad"
 import { Button } from "@/components/ui/button"
-import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -100,6 +100,7 @@ export function FormField({ field, value, onChange, mapAddress, zip }: Props) {
         <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : nir || postal || field.kind === "number" ? "numeric" : undefined}
           placeholder={nir ? "0 00 00 00 000 000 00" : undefined} autoComplete={nir ? "off" : undefined} maxLength={postal ? 5 : undefined} />
       )}
+      {nir && <FieldDescription>Chiffré et conservé sur cet appareil uniquement : il n'est pas synchronisé.</FieldDescription>}
       {nir && expectsCorsica(nirChars(props.value)) && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           Né(e) en Corse ?

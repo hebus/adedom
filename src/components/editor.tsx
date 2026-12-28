@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { db, setField, type Dossier } from "@/lib/db"
 import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, upgradeData, type Data, type Section, type Value } from "@/lib/schema"
 import { SLOT_ICONS, STEP_ICONS, sectionIcon } from "@/lib/icons"
+import { NIR_KEY, getNir } from "@/lib/nir"
 import { onlyHours } from "@/lib/validation"
 
 export function Editor({ id, step }: { id: string; step?: string }) {
@@ -27,7 +28,8 @@ function Form({ record, step }: { record: Dossier; step?: string }) {
   // Valeurs saisies sur cet écran, affichées sans attendre IndexedDB (le curseur ne saute pas).
   const [typed, setTyped] = useState<Data>({})
   const [menu, setMenu] = useState(false)
-  const data = { ...upgradeData(record.data), ...typed }
+  const nir = useLiveQuery(() => getNir(db, record.id), [record.id])
+  const data: Data = { ...upgradeData(record.data), ...(nir === undefined ? {} : { [NIR_KEY]: nir }), ...typed }
   const recap = step === "recap"
   const index = Math.max(0, STEPS.findIndex((s) => s.id === step))
   const current = STEPS[index]

@@ -21,4 +21,5 @@ Dans Safari : Partager > « Sur l'écran d'accueil ». Ouvrir ensuite l'app depu
 
 ## Repères
 - `src/lib/schema.ts` : les champs du formulaire papier
+- `src/lib/nir.ts` : le numéro de sécurité sociale, chiffré et conservé sur l'appareil de saisie (perdu si les données de l'app sont effacées)
 - `src/lib/sync.ts` : synchronisation ; implémenter `Remote` pour envoyer ailleurs (application HDS)
