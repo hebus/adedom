@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { checkEmail, checkNir } from "../src/lib/validation"
+import { checkEmail, checkNir, onlyHours } from "../src/lib/validation"
 
 // Numéros fictifs ; la clé est recalculée ici indépendamment du code testé.
 const withKey = (base: string, numeric = base) => base + String(97n - (BigInt(numeric) % 97n)).padStart(2, "0")
@@ -23,4 +23,10 @@ test("NIR incomplet, mal formé ou à clé fausse", () => {
 test("adresse e-mail", () => {
   for (const ok of ["", "nom@domaine.fr", " jean.d-u+x@mail.asso.fr "]) expect(checkEmail(ok)).toBeNull()
   for (const ko of ["nom", "nom@", "nom@domaine", "nom@domaine..fr", "nom @domaine.fr", "a@b.c"]) expect(checkEmail(ko)).not.toBeNull()
+})
+
+test("heures : chiffres et une seule virgule", () => {
+  for (const [saisie, attendu] of [["12", "12"], ["1,5", "1,5"], ["1.5", "1,5"], ["8h-9h", "89"], ["abc", ""], ["1,,5", "1,5"], ["2,", "2,"]]) {
+    expect(onlyHours(saisie)).toBe(attendu)
+  }
 })

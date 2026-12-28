@@ -11,6 +11,12 @@ export function checkNir(value: string): string | null {
   return 97 - (number % 97) === Number(nir.slice(13)) ? null : "La clé ne correspond pas au numéro : vérifiez la saisie."
 }
 
+/** Nombre d'heures : des chiffres et au plus une virgule (1,5 = 1 h 30). */
+export function onlyHours(value: string) {
+  const [hours, ...decimals] = value.replace(/\./g, ",").replace(/[^\d,]/g, "").split(",")
+  return decimals.length ? `${hours},${decimals.join("")}` : hours
+}
+
 export function checkEmail(value: string): string | null {
   const email = value.trim()
   if (!email || /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email)) return null

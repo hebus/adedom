@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { Field as FieldDef, Value } from "@/lib/schema"
-import { checkEmail, checkNir } from "@/lib/validation"
+import { checkEmail, checkNir, onlyHours } from "@/lib/validation"
 
 export function FormField({ field, value, onChange }: { field: FieldDef; value: Value | undefined; onChange: (v: Value) => void }) {
   const id = useId()
@@ -50,7 +50,8 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
     )
   }
 
-  const props = { id, value: String(value ?? ""), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value) }
+  const hours = field.kind === "hours"
+  const props = { id, value: String(value ?? ""), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(hours ? onlyHours(e.target.value) : e.target.value) }
   // L'erreur n'apparaît qu'en quittant le champ, pas pendant la frappe.
   const check = field.kind === "email" ? checkEmail : field.key === "id.nss" ? checkNir : null
   const error = focused ? null : check?.(props.value)
@@ -63,7 +64,7 @@ export function FormField({ field, value, onChange }: { field: FieldDef; value: 
       {field.kind === "textarea" ? (
         <Textarea {...props} />
       ) : (
-        <Input {...props} {...validation} {...focus} type={field.kind} inputMode={field.kind === "number" ? "numeric" : undefined} />
+        <Input {...props} {...validation} {...focus} type={hours ? "text" : field.kind} inputMode={hours ? "decimal" : field.kind === "number" ? "numeric" : undefined} />
       )}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>

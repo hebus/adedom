@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { db, setField, type Dossier } from "@/lib/db"
 import { CRENEAUX, JOURS, STEPS, displayName, isVisible, planningKey, repeatCount, repeatKey, type Data, type Section, type Value } from "@/lib/schema"
+import { onlyHours } from "@/lib/validation"
 
 export function Editor({ id, step }: { id: string; step?: string }) {
   const record = useLiveQuery(async () => (await db.dossiers.get(id)) ?? null, [id])
@@ -117,6 +118,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
       <Card>
         <CardHeader><CardTitle><h2>{section.title}</h2></CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-4">
+          <p className="text-sm font-medium">Indiquez un nombre d'heures par créneau (1,5 pour 1 h 30).</p>
           <p className="text-sm text-muted-foreground">{section.note}</p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {JOURS.map((jour) => (
@@ -127,7 +129,7 @@ function SectionView({ section, data, onChange }: { section: Section; data: Data
                   return (
                     <label key={key} className="flex items-center gap-2 text-sm">
                       <span className="w-20 shrink-0">{creneau}</span>
-                      <Input value={String(data[key] ?? "")} onChange={(e) => onChange(key, e.target.value)} />
+                      <Input inputMode="decimal" value={String(data[key] ?? "")} onChange={(e) => onChange(key, onlyHours(e.target.value))} />
                     </label>
                   )
                 })}

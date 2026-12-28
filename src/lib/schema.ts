@@ -6,7 +6,7 @@ export type Data = Record<string, Value>
 type Condition = { showIf?: { key: string; option: string } }
 
 export type Field = Condition & (
-  | { kind: "text" | "tel" | "email" | "date" | "number" | "textarea" | "signature"; key: string; label: string; wide?: boolean }
+  | { kind: "text" | "tel" | "email" | "date" | "number" | "hours" | "textarea" | "signature"; key: string; label: string; wide?: boolean }
   | { kind: "single" | "multi"; key: string; label: string; options: string[]; wide?: boolean }
 )
 
@@ -17,9 +17,9 @@ export type Section =
 
 export type Step = { id: string; title: string; sections: Section[] }
 
-type Kind = "text" | "tel" | "email" | "date" | "number" | "textarea" | "signature"
+type Kind = "text" | "tel" | "email" | "date" | "number" | "hours" | "textarea" | "signature"
 const f = (kind: Kind) => (key: string, label: string): Field => ({ kind, key, label, wide: kind === "textarea" || kind === "signature" })
-const text = f("text"), tel = f("tel"), email = f("email"), date = f("date"), num = f("number"), area = f("textarea"), sign = f("signature")
+const text = f("text"), tel = f("tel"), email = f("email"), date = f("date"), num = f("number"), hours = f("hours"), area = f("textarea"), sign = f("signature")
 const single = (key: string, label: string, options: string[]): Field => ({ kind: "single", key, label, options, wide: true })
 const multi = (key: string, label: string, options: string[]): Field => ({ kind: "multi", key, label, options, wide: true })
 const ouiNon = (key: string, label: string): Field => ({ kind: "single", key, label, options: ["Oui", "Non"] })
@@ -186,7 +186,7 @@ export const STEPS: Step[] = [
       ])),
       si(AIDE_DOMESTIQUE, text("plan.domestiqueAutres", "Activités domestiques : autres")),
       area("plan.notes", "Préconisations détaillées"),
-      date("plan.debut", "Date de début de l'intervention"), text("plan.heures", "Nombre d'heures"), text("plan.aide", "Aide"),
+      date("plan.debut", "Date de début de l'intervention"), hours("plan.heures", "Nombre d'heures"), text("plan.aide", "Aide"),
     ] },
     { type: "planning", title: "Planning souhaité", note: "Le service des plannings fera de son mieux pour respecter les horaires souhaités. Les créneaux du matin, du midi et du soir sont en priorité réservés aux aides à la personne ; l'entretien du logement, du linge et les courses sont préférables l'après-midi." },
     { title: "Aides techniques à mettre en place", fields: [
