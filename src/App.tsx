@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
 import { Editor } from "@/components/editor"
+import { ExportScreen } from "@/components/export-screen"
+import { ImportScreen } from "@/components/import-screen"
 import { Home, type SyncState } from "@/components/home"
 import { Login } from "@/components/login"
 import { toast } from "@/components/ui/toast"
 import { db } from "@/lib/db"
-import { supabase, sync } from "@/lib/supabase"
+import { SYNC_ENABLED, supabase, sync } from "@/lib/supabase"
 
 // L'identité est gardée à part de la session : hors ligne, un jeton expiré ne bloque pas la saisie.
 const USER = "adedom.user"
@@ -37,7 +39,7 @@ export default function App() {
 
   // iOS ne synchronise pas une app fermée : on le fait à l'ouverture, au retour et au retour du réseau.
   useEffect(() => {
-    if (!user) return
+    if (!SYNC_ENABLED || !user) return
     const trigger = () => { if (document.visibilityState === "visible" && navigator.onLine) void runSync() }
     trigger()
     window.addEventListener("online", trigger)
@@ -49,7 +51,7 @@ export default function App() {
   }, [user, runSync])
 
   useEffect(() => {
-    if (!user || !lastEdit || !navigator.onLine) return
+    if (!SYNC_ENABLED || !user || !lastEdit || !navigator.onLine) return
     const timer = setTimeout(() => void runSync(), 5000)
     return () => clearTimeout(timer)
   }, [user, lastEdit, runSync])
@@ -60,6 +62,8 @@ export default function App() {
 
   const [, route, id, step] = hash.split("/")
   if (route === "d" && id) return <Editor key={id} id={id} step={step} />
+  if (route === "export") return <ExportScreen />
+  if (route === "import") return <ImportScreen />
 
   return (
     <Home

@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
-import { ChevronRightIcon, FolderOpenIcon, LogOutIcon, PlusIcon, RefreshCwIcon, SearchIcon } from "lucide-react"
+import { cn } from "cn"
+import { ChevronRightIcon, DownloadIcon, FolderOpenIcon, LogOutIcon, PlusIcon, RefreshCwIcon, SearchIcon, UploadIcon } from "lucide-react"
 import { ShareApp } from "@/components/share-app"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -13,6 +14,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Spinner } from "@/components/ui/spinner"
 import { createDossier, db } from "@/lib/db"
 import { displayName } from "@/lib/schema"
+import { SYNC_ENABLED } from "@/lib/supabase"
 
 export type SyncState = { busy: boolean; error: string | null }
 
@@ -47,7 +49,12 @@ export function Home({ user, state, onSync, onLogout }: { user: string; state: S
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <a href="#/export" className={cn(buttonVariants({ variant: "outline" }))}><UploadIcon data-icon="inline-start" />Envoyer</a>
+        <a href="#/import" className={cn(buttonVariants({ variant: "outline" }))}><DownloadIcon data-icon="inline-start" />Recevoir</a>
+      </div>
+
+      {SYNC_ENABLED && <div className="flex flex-wrap items-center justify-between gap-2">
         <p role="status" className="text-sm text-muted-foreground">
           {pending ? `${pending} dossier(s) en attente d'envoi` : "Tout est envoyé"}
         </p>
@@ -55,8 +62,8 @@ export function Home({ user, state, onSync, onLogout }: { user: string; state: S
           {state.busy ? <Spinner data-icon="inline-start" /> : <RefreshCwIcon data-icon="inline-start" />}
           Synchroniser
         </Button>
-      </div>
-      {state.error && <Alert><AlertDescription>{state.error}</AlertDescription></Alert>}
+      </div>}
+      {SYNC_ENABLED && state.error && <Alert><AlertDescription>{state.error}</AlertDescription></Alert>}
 
       {creating ? (
         <Card>
@@ -107,7 +114,7 @@ export function Home({ user, state, onSync, onLogout }: { user: string; state: S
                 <span className="block text-sm text-muted-foreground">Modifié le {new Date(d.updatedAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span>
               </span>
               {d.conflictOf && <Badge variant="destructive">Version concurrente</Badge>}
-              <Badge variant={d.dirty ? "outline" : "secondary"}>{d.dirty ? "À envoyer" : "Envoyé"}</Badge>
+              {SYNC_ENABLED && <Badge variant={d.dirty ? "outline" : "secondary"}>{d.dirty ? "À envoyer" : "Envoyé"}</Badge>}
               <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0" />
             </a>
           </li>

@@ -15,6 +15,12 @@ PWA hors ligne pour iPhone et iPad. **Données fictives uniquement** : l'héberg
 Chaque push sur `main` teste, construit et publie sur https://hebus.github.io/adedom/ (`.github/workflows/pages.yml`).
 Les deux valeurs `VITE_*` sont des variables du dépôt.
 
+## Transfert entre appareils
+Les dossiers ne sont plus synchronisés avec Supabase. « Envoyer » affiche un QR code et un code à 6 chiffres,
+« Recevoir » scanne le premier et demande le second. Les données passent directement d'un appareil à l'autre
+(WebRTC) ; Supabase Realtime ne sert qu'à la mise en relation. Il faut Internet, et de préférence le même Wi-Fi.
+Si un champ a été modifié des deux côtés, le récepteur choisit la valeur à garder.
+
 ## Sur l'appareil
 Dans Safari : Partager > « Sur l'écran d'accueil ». Ouvrir ensuite l'app depuis l'icône et s'y connecter avec Internet
 (l'app installée a son propre stockage, distinct de celui de Safari).
@@ -22,4 +28,5 @@ Dans Safari : Partager > « Sur l'écran d'accueil ». Ouvrir ensuite l'app depu
 ## Repères
 - `src/lib/schema.ts` : les champs du formulaire papier
 - `src/lib/nir.ts` : le numéro de sécurité sociale, chiffré et conservé sur l'appareil de saisie (perdu si les données de l'app sont effacées)
-- `src/lib/sync.ts` : synchronisation ; implémenter `Remote` pour envoyer ailleurs (application HDS)
+- `src/lib/sync.ts` : synchronisation, désactivée (`SYNC_ENABLED` dans `src/lib/supabase.ts`) ; implémenter `Remote` pour envoyer ailleurs (application HDS)
+- `src/lib/p2p.ts`, `transfer.ts`, `merge.ts` : transfert des dossiers entre appareils

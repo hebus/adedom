@@ -24,7 +24,8 @@ async function deviceKey(db: Store) {
   return (await db.keys.get("nir"))!.key
 }
 
-async function encrypt(db: Store, id: string, value: string) {
+/** Ligne chiffrée prête à écrire dans « secrets ». */
+export async function sealNir(db: Store, id: string, value: string) {
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await deviceKey(db), new TextEncoder().encode(value))
   return { id, iv, cipher }
@@ -42,7 +43,7 @@ let writing: Promise<unknown> = Promise.resolve()
 
 /** Les frappes successives sont écrites dans l'ordre. */
 export function setNir(db: Store, id: string, value: string) {
-  const next = writing.then(async () => { await db.secrets.put(await encrypt(db, id, value)) })
+  const next = writing.then(async () => { await db.secrets.put(await sealNir(db, id, value)) })
   writing = next.catch(() => undefined)
   return next
 }

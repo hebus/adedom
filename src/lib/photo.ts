@@ -20,7 +20,7 @@ async function toWebp(canvas: HTMLCanvasElement) {
   return dataUrl(new Blob([await encode(pixels, { quality: QUALITY * 100 })], { type: "image/webp" }))
 }
 
-/** Réduit une photo avant de la ranger dans le dossier : elle part ensuite avec la synchronisation. */
+/** Réduit une photo avant de la ranger dans le dossier : elle part ensuite avec les transferts. */
 export async function shrinkPhoto(file: File): Promise<string> {
   const url = URL.createObjectURL(file)
   try {

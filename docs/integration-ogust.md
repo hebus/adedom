@@ -77,6 +77,10 @@ pour garder la clé privée et contourner l'absence de CORS. La saisie hors lign
 Si c'est concluant, une implémentation Ogust de `Remote` (`src/lib/sync.ts`) remplacerait Supabase ;
 la connexion des intervenants, assurée aujourd'hui par Supabase, serait aussi à remplacer.
 
+**Depuis le 30/12/2026**, les dossiers ne sont plus synchronisés avec Supabase : ils restent sur les appareils
+et passent de l'un à l'autre par QR code. Le schéma ci-dessous est à adapter : l'export vers Ogust partirait
+de l'appareil, et Supabase ne serait plus un lieu de stockage.
+
 ## Architecture recommandée
 
 ```

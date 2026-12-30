@@ -7,6 +7,9 @@ export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 )
 
+// Synchronisation des dossiers désactivée : ils passent d'un appareil à l'autre par QR code (voir p2p.ts).
+export const SYNC_ENABLED: boolean = false
+
 const TABLE = "adedom_dossiers"
 
 const remote: Remote = {
